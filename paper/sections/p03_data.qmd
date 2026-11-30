@@ -1,0 +1,31 @@
+# Data {#sec-data}
+
+## Source {#sec-data-sources}
+
+The analysis uses the BPJS Kesehatan Sample Data, a one per cent sample of households enrolled in JKN (the regular sample). The three parts of the research data release are the membership file, hospital claims (FKRTL) and primary-care claims (FKTP) [@fatimah2025]. The sample counts `r N$n_members$text` members. Each person's PSTV15 weight projects the sample to the national membership. Every estimate is weighted unless identified as a sample count. The weighted membership file totals `r N$w_members$text` million people, above the `r N$djsn24$text` million members reported by the national social security council for 2024. Rates are therefore lower with the weighted file as the denominator than with the council total.
+
+The analysis draws on sample records concerning skin disease. The records include `r N$n_hosp_claims$text` hospital claims from 2015 to 2024 with a skin code or the leprosy code anywhere in the diagnosis fields. The rows include all `r N$n_pat_claims$text` hospital claims of the `r N$n_hosp_pts$text` patients with such a claim, for referral and other diseases, plus `r N$n_fktp_claims$text` primary-care claims with a skin code or the leprosy code. The analysis also uses the patients' membership records and a membership table for all sample members. Community skin disease prevalence appears only as context for the sample analysis and comes exclusively from the Global Burden of Disease studies [@hay2014].
+
+## Cohort and definitions {#sec-data-defs}
+
+A **skin patient** is a member with at least one claim carrying a skin code or the leprosy code in 2015 to 2024. The skin codes are L00 to L08, L20 to L30, L40, L50 and L60 to L99. The leprosy code is A30. In a hospital claim, a code counts if the first three characters of the first, second, third or fourth diagnosis field (FKL15A, FKL16, FKL17A, FKL18) match the code, or if secondary diagnoses (SDX) contain the code. In a primary-care claim, a code counts if the diagnosis field (FKP15) starts with the code. The cohort holds `r N$n_pat$text` patients. Among the patients, `r N$n_hosp_pts$text` have a hospital claim with a qualifying code and `r N$n_fktp_pts$text` have a primary-care claim with a qualifying code. Over ten years, the cohort projects to `r N$wt_pat$text` weighted patients.
+
+Each patient belongs to the highest-priority diagnostic group among the patient's claim codes. The order is dermatitis and eczema (L20 to L30), skin infections (L00 to L08), psoriasis (L40), urticaria (L50), other skin disease (L60 to L99) and leprosy (A30). Leprosy ranks last. A patient with both a leprosy code and a skin code therefore belongs to the skin group, and a patient belongs to the leprosy group only when every claim carries the leprosy code. The analysis counts a patient with dermatitis and a skin infection in the dermatitis group, so the skin infection group is smaller than the group of patients who ever had a skin infection. The analysis assigns a claim with both a skin code and the leprosy code to the skin code.
+
+Each exhibit caption states the unit. The analysis counts each **patient** once. A **contact** is one primary-care claim or one hospital claim, so one patient can have many contacts. An **admission** is a hospital claim with an inpatient setting (FKL10 equal to 2); every other hospital claim is an outpatient visit. The **verified amount** is the amount BPJS Kesehatan verified for the claim (FKL48), retained when above zero. A patient with a skin infection has a code of L00 to L08 on any claim. A patient with cellulitis has the code L03 on any claim.
+
+## What the data checks found {#sec-data-checks}
+
+The data checks show the limits of the figures. Appendix A.2 quantifies each check. The first diagnosis field was empty on `r N$empty15$text` of hospital claims with a skin code in 2015 and `r N$empty16$text` in 2016, compared with `r N$empty17$text` in 2017 and `r N$empty24$text` in 2024 (@tbl-fields). The analysis therefore reads diagnoses across all four diagnosis fields and the secondary diagnoses. The referral number was empty on `r N$refempty17$text` of the patients' hospital claims in 2017 and `r N$refempty18$text` in 2018. Referral measures therefore cover only the years from 2018.
+
+```{r}
+#| label: tbl-fields
+#| tbl-cap: "Share of the hospital claims with an empty field, by year of the claim. Unit: per cent of claims in the sample"
+# Table: share of hospital claims with an empty first diagnosis field, an empty third diagnosis field, empty secondary diagnoses and an empty referral number, by year. Reads the checks of R/10_checks.R; writes outputs/tables/check_empty.csv.
+ck <- CK$empty
+gtab(ck, dec1 = setdiff(names(ck), c("Year", "Hospital claims with a skin code (sample)")))
+```
+
+*Note.* The first three columns after the year cover hospital claims with a skin code. The referral number column covers all hospital claims of the patients. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+All `r N$n_hosp_claims$text` hospital claims have a verified amount above zero, so the cost tables use every claim. A skin code or the leprosy code is the leading diagnosis for `r N$lead_share$text` of hospital claims. The other claims carry a skin code only in another diagnosis field or among the secondary diagnoses. The weighted sample projects to `r N$w_members$text` million members, `r N$w_ratio$text` of the council total for 2024, because the general membership table retains each person's latest membership record regardless of year.

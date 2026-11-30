@@ -1,0 +1,120 @@
+---
+title: "Skin and Subcutaneous Disease in JKN, 2015-2024"
+subtitle: "Patients served by national health insurance: primary and hospital care, diagnostic groups, severity, cost and equity"
+author: "ARC Research Center, Non-Communicable Diseases"
+date: "2026-11-26"
+date-format: "D MMMM YYYY"
+pagetitle: "Skin and subcutaneous disease in JKN, 2015-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Skin and subcutaneous disease in the Indonesian National Health Insurance (JKN), 2015-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open "NCD-Z-01.Rproj" (in the parent folder) in RStudio.
+  2. Open this file, analysis/report_skin_disease.qmd, and press Render (or run quarto render report_skin_disease.qmd in the analysis folder).
+     Output: analysis/report_skin_disease.html. The numbers behind every exhibit go to analysis/outputs/tables/ (one csv for each), one workbook of
+     them to analysis/outputs/skin_disease_tables_EN.xlsx, and the register of every number in the text to analysis/outputs/_numbers.csv.
+     The render cleans the rows in data/ and computes every table itself, with no database and no password. It takes about two minutes.
+
+FLOW
+  data/*.rds                 raw rows of the BPJS Kesehatan sample (made once by R/00_extract.R, which needs read access to the database)
+  R/01_clean.R               every decision (section 1), cleaning of the claims, the contacts and the patients
+  R/02_tables.R              every table of the analysis, in one list A
+  R/04_setup.R               packages, options, ARC style (R/arc_style.R)
+  R/05_load.R                runs R/01 and R/02
+  R/06_house.R               chart colours, labels, chart without title, number formats, table helper, helper of the companion tables
+  R/07_text_helpers.R        number register of the text, table helper, run information
+  R/08_equity.R              equity measures and arithmetic checks
+  R/arc_equity.R, R/arc_map.R  the equity method and the province map
+  R/09_framework.R           the conceptual diagram
+  R/10_checks.R              checks of the data and sizing of the choices of the analysis (Appendix A.2)
+  R/11_numbers.R             every number quoted in the text, registered once
+  R/12_workbook.R            companion workbook and csv files
+  R/14_history.R             rows of the revision history for editions 1 to 3
+  sections/*.qmd             the chapters of the paper; references.bib and R/apa.csl the sources and their style
+  outputs/                   everything the render writes
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the document),
+# then runs the steps of the paper in order. Reads data/ and R/; writes outputs/.
+stopifnot(file.exists("report_skin_disease.qmd"))
+source(file.path("R", "04_setup.R"))             # step 4: packages, options, ARC style
+source(file.path("R", "05_load.R"))              # step 5: cleaning and tables
+source(file.path("R", "06_house.R"))             # step 6: chart colours, English labels, chart without title, number formats, table helper
+source(file.path("R", "07_text_helpers.R"))      # step 7: number register, table helper, run information
+source(file.path("R", "08_equity.R"))            # step 8: equity measures and arithmetic checks
+source(file.path("R", "09_framework.R"))         # step 9: the conceptual diagram
+source(file.path("R", "10_checks.R"))            # step 10: checks of the data and sizing of the choices of the analysis
+source(file.path("R", "11_numbers.R"))           # step 11: every number quoted in the text, registered once
+source(file.path("R", "12_workbook.R"))          # step 12: companion workbook
+source(file.path("R", "14_history.R"))           # step 14: rows of the revision history
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 6, 26 November 2026.**
+
+**Author and analysis:** ARC Research Center, Non-Communicable Diseases.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Skin conditions ranked fourth among causes of nonfatal disease burden worldwide in 2010 [@hay2014]. The national health insurance scheme, *Jaminan Kesehatan Nasional* (JKN), pays for primary care and hospital services, but excludes services with an aesthetic purpose [@agustina2019; @perpres82]. Little is known from JKN claims about how many patients with skin and subcutaneous disease the scheme serves, the patients' characteristics, where patients receive care, how often skin infections lead to admission, what care costs and whether access is equal. The analysis described patients with skin and subcutaneous disease and leprosy served by JKN from 2015 to 2024. The analysis addressed eight research questions on patient numbers and profiles, diagnostic groups, care, referral, severity, cost and equity.
+
+**Methods.** The analysis used the regular sample of the BPJS Kesehatan Sample Data, weighted to national projections. The sample included `r N$n_pat$text` patients with a claim coded L00 to L08, L20 to L30, L40, L50, L60 to L99 or A30 (`r N$n_hosp_pts$text` with a hospital claim, `r N$n_fktp_pts$text` with a primary-care claim and `r N$n_both_pts$text` with both). The analysis described patients served per 100,000 members. The analysis compared diagnostic groups, age, sex, membership segment and island with all members. The analysis also described primary and hospital care, referral, admissions for skin infections that primary care could manage, the case fatality of cellulitis, and other diseases. The cost analysis described the amount verified by BPJS Kesehatan and the concentration of spending. The analysis assessed equity across membership segments with a representation index, inverse care law ratios and a concentration index. The descriptive analysis read the exhibits against seven hypotheses stated in the framework.
+
+**Findings.** In 2024, JKN served `r N$y24$text` weighted patients, or `r N$rate24$text` per 100,000 members, compared with `r N$y15$text` patients and `r N$rate15$text` in 2015, with a fall in 2020 and 2021. By diagnostic group, dermatitis and eczema accounted for `r N$g_derm$text` of the patients and skin infections for `r N$g_inf$text`. Among the weighted patients, `r N$cov_fktp$text` were seen only in primary care. Admissions for skin infections that primary care could manage accounted for `r N$acsc_pct$text` of admissions with a skin code, and the case fatality of admissions with cellulitis was `r N$cfr_all$text`, with `r N$cfr_75$text` at 75 years or older. The verified amount of hospital claims was IDR `r N$cost24$text` billion in 2024 and IDR `r N$cost_total_tn$text` trillion over the ten years, an upper bound. The costliest 10% of the patients accounted for `r N$par10$text` of the amount. The cumulative served rate in the segments that were not subsidised was `r N$icl_agg$text` times the rate in the subsidised segments.
+
+**Interpretation.** **JKN claims record a large and growing number of patients with dermatitis, eczema and skin infections. Most patients are seen in primary care, while hospital care for a smaller group accounts for most of the verified amount. Patients are concentrated in the segments that are not subsidised.** The number of patients is a lower bound for skin disease in the population because many skin conditions are treated at home or never treated. The claims record neither lesion extent nor drugs. Recording lesion extent and severity on every claim and monitoring the share of preventable skin-infection admissions and the case fatality of cellulitis by age group would allow tracking of skin disease care.
+
+**Keywords:** skin disease; dermatitis; eczema; psoriasis; skin infection; cellulitis; leprosy; national health insurance; claims data; health care costs; health inequality; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06a.qmd >}}
+
+{{< include sections/p06b.qmd >}}
+
+{{< include sections/p06c.qmd >}}
+
+{{< include sections/p06d.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+{{< include sections/s_codemap.qmd >}}
+
+{{< include sections/p10b_history.qmd >}}
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook
+# (outputs/skin_disease_tables_EN.xlsx and one csv file for each sheet in outputs/tables/).
+write_numbers()
+write_workbook()
+```

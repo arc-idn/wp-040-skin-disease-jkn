@@ -1,0 +1,61 @@
+# Methods {#sec-methods}
+
+## Design and units of analysis {#sec-methods-design}
+
+The study uses descriptive claims analysis and makes no causal estimates. Captions specify whether exhibits report patients, contacts, admissions or amounts. The analysis does not adjust for any characteristic. The study set out hypotheses H1 to H7 of @sec-framework before assessing the exhibits against each hypothesis. @sec-disc-hypotheses reports each hypothesis as supported, partly supported or not supported.
+
+## Weighting and rates {#sec-methods-weights}
+
+Patients and contacts are weighted by PSTV15 to project the sample to the national membership. Each patient's weight is the highest weight among the patient's claims. The served rate divides the weighted number of patients seen in a year by the national scheme's members in the same year. The rate uses national social security council totals as the denominator and is reported as patients per 100,000 members. The council totals come from an earlier calculation of the same data and were not recomputed for this report. Provincial and segment rates divide weighted patients over ten years by weighted sample members. Both sets of rates are cumulative over the ten years and describe patients served at any time. The weighted sample membership exceeds the council totals, so the cumulative rates are lower than rates using the council total. Tables by three-year period count patients once per period. The mean annual rate averages the calendar-year rates within the period.
+
+## Diagnostic groups and the chronic pattern {#sec-methods-groups}
+
+@sec-data-defs defines diagnostic groups for patients. Chronic dermatitis is not measured directly. The paper uses a proxy: a patient with a dermatitis or eczema code seen in at least two distinct calendar years. The proxy describes the care pattern and leaves severity unmeasured. The analysis assesses psoriasis care by contact setting because claims carry no drug names. A patient with a psoriasis code and a hospital claim is counted as seen in hospital care. Hospital care is a proxy for treatment intensity and gives no count of patients on systemic drugs or biologics.
+
+## Severity, outcome and preventable admissions {#sec-methods-severity}
+
+The hospital claim's discharge status records death in hospital (FKL14 equal to 3). Case fatality is deaths divided by admissions. For patients who died, the membership file records a year of death (PSTV18) only from 2017. A skin-infection admission that primary care could manage has an L00 to L08 code in the first or second diagnosis field. The paper calls the measure a preventable admission, following the concept of ambulatory care sensitive conditions [@purdy2009]. The measure provides an analytical frame without judging any single admission. The share of preventable admissions is the share of all admissions that carry a skin code.
+
+## Other diseases {#sec-methods-comorbid}
+
+Other diseases are read from the first diagnosis field and secondary diagnoses in patients' hospital claims. The diseases are diabetes (E10 to E14), hypertension (I10 to I15), obesity (E66), anaemia (D50 to D59), chronic kidney disease (N17 to N19), ischaemic heart disease (I20 to I25), asthma and chronic obstructive pulmonary disease (J40 to J46) and HIV disease (B20 to B24). The count of the first five diseases per patient is 0, 1, 2 or 3 or more. A patient is left out of the count if any of the five diseases could not be tested on any claim. Patients with only primary-care claims have no hospital claim, so only patients with a hospital claim have recorded diseases.
+
+## Cost and concentration of spending {#sec-methods-cost}
+
+Cost is the verified amount of hospital claims carrying a skin code or the leprosy code, multiplied by the patient's weight and expressed in IDR billion. Primary-care claims carry no amount because primary care is paid by capitation. A skin claim includes claims with a skin code only among the secondary diagnoses, so the amount is an upper bound of spending on skin disease. Spending concentration measures the share of the amount for the costliest 1, 5, 10 and 20 per cent of weighted patients, ranked by total amount per patient.
+
+## Equity measures {#sec-methods-equity}
+
+Equity is described in three ways. The representation index divides a group's share of the served patients by the same group's share of the members. An index above 1 means the group accounts for a larger share of the patients than of the members. The served rate by membership segment compares subsidised segments (PBI central and regional) with unsubsidised segments. Kakwani's concentration index measures how the served patients are concentrated across segments ordered from the poorest to the least poor. The inverse care law ratio divides the rate for unsubsidised segments by the rate for subsidised segments [@wagstaff1991; @hart1971]. Membership segment is only a proxy for socioeconomic position because claims carry no household wealth. The fixed segment order is PBI central, PBI regional, informal self-paying, formal-sector employee and non-worker.
+
+## Inference {#sec-methods-inference}
+
+The paper reports point estimates and sample counts, with no confidence intervals. Sample counts show how many patients underlie each weighted figure. Sampling uncertainty is wide for groups with few patients in the sample. The leprosy and psoriasis groups have few patients.
+
+## Assumptions {#sec-methods-assumptions}
+
+@tbl-assumptions lists the assumptions behind the paper's interpretations and explains what each changes.
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions of the analysis and what each assumption changes"
+# Table of the assumptions of the analysis. Reads nothing; writes nothing.
+tab(data.frame(
+  Assumption = c("A claim with a skin code means that the member received care for skin disease",
+                 "The sample, weighted by PSTV15, represents the members of JKN",
+                 "The totals of the national social security council are the right denominator of the served rate",
+                 "A patient who is seen in two or more calendar years has a chronic pattern",
+                 "Hospital care of a patient with psoriasis shows intensive treatment",
+                 "An admission with a skin infection code in the first or second diagnosis field could have been managed in primary care",
+                 "The membership segment orders the patients by socioeconomic position"),
+  `What the assumption changes` = c("A code that appears only among the secondary diagnoses attributes the full claim to skin disease and raises the amount (Appendix A.2).",
+                 "Weights that differ from the true membership change every weighted count, but not the shares within the sample.",
+                 "The council totals come from an earlier calculation and are not recomputed for this report; a different total would change every rate by the same factor in each year.",
+                 "Patients first seen in the last years have little time to return, so the share is a lower bound (Appendix A.2).",
+                 "Drugs are not in the claims, so the share is a proxy and not a count of patients on systemic drugs or biologics.",
+                 "A narrower definition gives a different share of the admissions (Appendix A.2); the paper reports the share on the definition above.",
+                 "Claims carry no household wealth, so the concentration index describes the segments and not households."),
+  check.names = FALSE))
+```
+
+*Note.* *Source:* this study.

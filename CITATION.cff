@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Skin and Subcutaneous Disease in JKN, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/40/"
+repository-code: "https://github.com/arc-idn/wp-040-skin-disease-jkn"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Skin conditions ranked fourth among causes of nonfatal disease burden worldwide in 2010 (Hay et al., 2014). The national health insurance scheme, Jaminan Kesehatan Nasional (JKN), pays for primary care and hospital services, but excludes services with an aesthetic purpose (Agustina et al., 2019; Republik Indonesia, 2018). Little is known from JKN claims about how many patients with skin and subcutaneous disease the scheme serves, the patients’ characteristics, where patients receive care, how often skin infections lead to admission, what care costs and whether access is equal. The analysis described patients with skin and subcutaneous disease and leprosy served by JKN from 2015 to 2024. The analysis addressed eight research questions on patient numbers and profiles, diagnostic groups, care, referral, severity, cost and equity."
+keywords:
+  - "JKN Services"
+  - "skin disease"
+  - "eczema"
+  - "urticaria"
+  - "skin infection"
+  - "detection and access gradient"
+  - "Tier-2"
+  - "JKN"
+  - "equity"
+preferred-citation:
+  type: report
+  title: "Skin and Subcutaneous Disease in JKN, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "40"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/40/"
+  license: CC-BY-4.0

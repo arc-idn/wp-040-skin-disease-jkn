@@ -1,0 +1,193 @@
+## RQ5: How are patients referred, and how far from home is the registered facility? {#sec-rq5}
+
+### Referral to hospital {#sec-rq5-referral}
+
+**About three in five hospital claims of the patients carried a referral number from primary care from 2019, while few claims recorded a referral number before 2018.** Referral numbers appeared on `r N$ref18$text` of hospital claims in 2018, `r N$ref19$text` in 2019 and `r N$ref20$text` in 2020, with the share staying between `r N$ref_min$text` and `r N$ref20$text` from 2019 to 2023 (@fig-refrate). Private clinics (*Klinik Pratama*) accounted for `r N$refr_clinic$text` of the referrals, community health centres (Puskesmas) for `r N$refr_pusk$text`, hospitals for `r N$refr_hosp$text` and general practitioners for `r N$refr_gp$text` (@tbl-referrer). Referrals crossed a district boundary for `r N$refgeo_cross$text` of the claims with a referring facility and a province boundary for `r N$refgeo_prov$text` (@tbl-refgeo).
+
+```{r}
+#| label: fig-refrate
+#| fig-cap: "**About three in five hospital claims carried a referral number from primary care from 2019.** Share of the hospital claims of the patients that carry a referral number (FKP02), by year from 2018 to 2023. Unit: per cent of hospital claims in the sample. The referral number is recorded for few claims before 2018. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 3.6
+# Figure D.1: share of hospital claims that arrive through a primary-care referral, by year. Reads A$referral_rate_year; adds sheet D1_referral_rate.
+rr <- A$referral_rate_year |> filter(yr >= 2018, yr <= 2023)
+addXL("D1_referral_rate", A$referral_rate_year)
+ggplot(rr, aes(yr, pct_via_fktp)) + geom_col(fill = TEAL, width = .62) +
+  geom_text(aes(label = paste0(pct_via_fktp, "%")), vjust = -0.5, size = 3, color = NAVY) +
+  scale_x_continuous(breaks = 2018:2023, labels = function(x) paste0("'", substr(x, 3, 4))) +
+  scale_y_continuous(limits = c(0, 100), expand = expansion(mult = c(0, .1))) +
+  labs(x = NULL, y = "Claims with a referral number (%)") + th()
+```
+
+```{r}
+#| label: tbl-referrer
+#| tbl-cap: "Type of the facility that referred the patient to hospital. Unit: hospital claims in the sample; per cent"
+# Table D.2: type of the referring facility for the hospital claims of the patients. Reads A$referrer_type; adds sheet D2_referrer.
+rt <- A$referrer_type |> filter(raw >= 50) |> head(8) |> select(perujuk, raw, pct)
+gtab(mutate(rt, perujuk = dl(perujuk)), "D2_referrer", labels = c(perujuk = "Referring facility", raw = "Claims (sample)", pct = "Share (%)"), dec1 = "pct", raw = rt)
+```
+
+*Note.* The table counts all patients’ hospital claims naming a referring facility and lists facility types with at least 50 claims. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-refgeo
+#| tbl-cap: "Geography of the referral: the place of the referring facility against the place of the hospital. Unit: hospital claims in the sample; per cent"
+# Table D.3: referral geography (same district, other district in the same province, other province). Reads A$referral_geo; adds sheet D3_referral_geo.
+rg <- A$referral_geo
+rgdf <- data.frame(kategori = c("Same district", "Cross-district (same province)", "Cross-province"), n = c(rg$same_kab, rg$cross_kab, rg$cross_prov),
+                   pct = round(100 * c(rg$same_kab, rg$cross_kab, rg$cross_prov) / rg$tot, 1))
+gtab(rgdf, "D3_referral_geo", labels = c(kategori = "Place of the referring facility", n = "Claims (sample)", pct = "Share (%)"), dec1 = "pct")
+```
+
+*Note.* The table counts patients’ hospital claims with a referring facility recorded. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Distance between home and the registered facility {#sec-rq5-distance}
+
+**The registered facility lay in the province of residence for `r N$mf_prov$text` of the membership records and in the district of residence for `r N$mf_kab$text`.** The sample contains `r N$mf_tot$text` patient membership records with both residence and registered facility recorded (@tbl-mf). Among named provinces, DKI Jakarta had the lowest same-district share, `r N$mf_jkt$text` (@tbl-mf-prov). The same-district share was near zero for province codes 98 and 99 (Appendix A.2).
+
+```{r}
+#| label: tbl-mf
+#| tbl-cap: "Province and district of the registered facility compared with the province and district of residence. Unit: membership records of the patients in the sample; per cent"
+# Table E.1: how often the member and the registered facility are in the same province and district. Reads A$mf_geo; adds sheet E1_member_facility.
+mf <- A$mf_geo
+mfdf <- data.frame(metric = c("Skin members (geo recorded)", "% registered facility same province", "% registered facility same district"),
+                   value = c(fmt(mf$tot), paste0(mf$same_prov, "%"), paste0(mf$same_kab, "%")))
+disp <- data.frame(Measure = c("Membership records of the patients with residence and facility recorded (sample)", "Registered facility in the same province as the residence (%)", "Registered facility in the same district as the residence (%)"), Value = mfdf$value)
+gtab(disp, "E1_member_facility", raw = mfdf) |> gt::cols_align(align = "right", columns = Value)
+```
+
+*Note.* Each membership record represents a cohort patient, with one record per patient per year. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-mf-prov
+#| tbl-cap: "The ten provinces of residence with the lowest share of registered facilities in the same district. Unit: membership records of the patients in the sample; per cent"
+# Table E.2: the ten provinces with the lowest district match between residence and registered facility. Reads A$mf_geo_prov and the province names of R/01_clean.R; adds sheet E2_out_of_district.
+mfp <- A$mf_geo_prov |> arrange(pct_same_kab) |> head(10)
+mfd <- mfp |> mutate(Province = ifelse(prov %in% prov_lu$prov & prov < 95, prov_lu$prov_name[match(prov, prov_lu$prov)], paste0("Code ", prov))) |>
+  transmute(Province, `Province code` = prov, `Records (sample)` = members, `Same district (%)` = pct_same_kab)
+gtab(mfd, "E2_out_of_district", dec1 = "Same district (%)", raw = mfp)
+```
+
+*Note.* The table excludes provinces with fewer than 50 records. The table lists province codes 98 and 99 by code because the province list has no reliable names for either code. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ6: How severe is the disease, and which other diseases do the patients have? {#sec-rq6}
+
+### Admissions for skin infections that primary care could manage {#sec-rq6-acsc}
+
+**One in three admissions with a skin code, `r N$acsc_pct$text`, was an admission for a skin infection that primary care could manage.** Among `r N$acsc_all$text` admissions with a skin code, the sample holds `r N$acsc_adm$text` such admissions (`r N$acsc_wt$text` weighted) for `r N$acsc_pts$text` patients (@tbl-acsc). The share was `r N$acsc15$text` in 2015 and `r N$acsc24$text` in 2024, with the lowest share, `r N$acsc_min$text`, in 2017 (@fig-acsc). An admission counts as preventable when the first or second diagnosis field carries a skin-infection code, while the stricter rule based on the leading diagnosis gives a different share (Appendix A.2).
+
+```{r}
+#| label: fig-acsc
+#| fig-cap: "**One in three admissions with a skin code was an admission for a skin infection that primary care could manage.** Share of the admissions with a skin code in which the first or the second diagnosis field carries a code of L00 to L08, by year. Unit: per cent of admissions in the sample. The share is an analytical framing of admissions that primary care could manage and is not a judgement on any single admission. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4
+# Figure F.1: share of the skin admissions that are skin-infection admissions that primary care could manage, by year. Reads A$acsc_year; adds sheet F1_acsc_year.
+ay <- A$acsc_year |> filter(raw_all_inp > 0)
+addXL("F1_acsc_year", ay)
+ggplot(ay, aes(yr, pct_acsc_of_inp)) + geom_col(fill = AMBER, width = .62) +
+  geom_text(aes(label = paste0(pct_acsc_of_inp, "%")), vjust = -0.5, size = 3, color = NAVY, fontface = "bold") +
+  yrx() + scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .14))) +
+  labs(x = NULL, y = "Share of admissions (%)") + th()
+```
+
+```{r}
+#| label: tbl-acsc
+#| tbl-cap: "Admissions for skin infections that primary care could manage, 2015-2024. Unit: admissions and patients in the sample; weighted admissions"
+# Table F.1: summary of the admissions for skin infections that primary care could manage (admissions, weighted admissions, patients, share). Reads A$acsc_summary; adds sheet F1_acsc_summary.
+asum <- A$acsc_summary
+adf <- data.frame(metric = c("ACSC admissions (sample)", "ACSC admissions (weighted)", "Patients with an ACSC admission", "Total skin inpatient admissions", "% admissions that are ACSC"),
+                  value = c(fmt(asum$raw_acsc_adm), fmt(asum$wt_acsc_adm), fmt(asum$n_acsc_pts), fmt(asum$n_all_inp_adm), paste0(format(asum$pct_acsc, nsmall = 1), "%")))
+disp <- data.frame(Measure = c("Admissions for a skin infection that primary care could manage (sample)", "Admissions for a skin infection that primary care could manage (weighted)",
+                               "Patients with such an admission (sample)", "Admissions with a skin code (sample)", "Share of the admissions with a skin code (%)"), Value = adf$value)
+gtab(disp, "F1_acsc_summary", raw = adf) |> gt::cols_align(align = "right", columns = Value)
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Cellulitis {#sec-rq6-cellulitis}
+
+**Of the `r N$cell_pts$text` patients with a cellulitis code, `r N$cell_inp_pct$text` were admitted, and the case fatality of the admissions was `r N$cfr_all$text`.** The sample contains `r N$cell_adm$text` admissions with a cellulitis code and `r N$cell_deaths$text` deaths in hospital. Case fatality among admissions was `r N$cfr_u45$text` for patients younger than 45 years, `r N$cfr_4559$text` at 45 to 59 years, `r N$cfr_6074$text` at 60 to 74 years and `r N$cfr_75$text` at 75 years or older, so case fatality was highest at the oldest ages and lowest at the youngest ages, with the rate at 60 to 74 years below the rate at 45 to 59 years (@fig-cell-age). Case fatality fell from `r N$cfr15$text` in 2015 to `r N$cfr24$text` in 2024 (@fig-cell-year). Admissions are counted when a cellulitis code appears in any diagnosis field, and case fatality is `r N$cfr_lead$text` when cellulitis is the leading diagnosis (Appendix A.2).
+
+```{r}
+#| label: fig-cell-year
+#| fig-cap: "**The case fatality of the admissions with cellulitis fell from 7.1% in 2015 to 3.2% in 2024.** In-hospital case fatality of the admissions with a cellulitis code (L03), by year. Unit: per cent of admissions in the sample; death in hospital is the discharge status 3. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure F.4: in-hospital case fatality of the admissions with cellulitis (L03), by year. Reads A$cellulitis_year; adds sheet F4_cellulitis_year.
+uy <- A$cellulitis_year |> filter(raw_adm >= 20)
+addXL("F4_cellulitis_year", uy)
+ggplot(uy, aes(yr, cfr)) + geom_line(color = RED, linewidth = 1.1) + geom_point(color = NAVY, size = 2.4) +
+  geom_text(aes(label = paste0(cfr, "%")), vjust = -0.9, size = 2.8, color = NAVY, fontface = "bold") +
+  yrx() + scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .15))) +
+  labs(x = NULL, y = "Case fatality (%)") + th()
+```
+
+```{r}
+#| label: fig-cell-age
+#| fig-cap: "**The case fatality of the admissions with cellulitis was highest at 75 years or older and lowest below 45 years.** In-hospital case fatality of the admissions with a cellulitis code (L03), by age group of the patient. Unit: per cent of admissions in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 3.6
+# Figure F.4b: in-hospital case fatality of the admissions with cellulitis by age group. Reads A$cellulitis_cfr_age; adds sheet F4_cellulitis_cfr_age.
+uca <- A$cellulitis_cfr_age |> mutate(age_band = factor(age_band, levels = c("<45", "45-59", "60-74", ">=75")))
+addXL("F4_cellulitis_cfr_age", uca)
+ggplot(uca, aes(age_band, cfr_pct, fill = age_band)) + geom_col(width = .66, show.legend = FALSE) +
+  geom_text(aes(label = paste0(cfr_pct, "%")), vjust = -0.5, size = 3.2, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = c(BLUE, AMBER, ORANGE, RED)) +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .15))) +
+  labs(x = "Age group (years)", y = "Case fatality (%)") + th()
+```
+
+### Diabetes, deaths and other diseases {#sec-rq6-other}
+
+**Diabetes was recorded for `r N$dm_pct$text` of the patients with a skin infection, and the share is a lower bound.** Of the `r N$inf_all$text` patients with a skin-infection code, `r N$inf_dm$text` also had a diabetes code on a hospital claim (@tbl-dm). Diabetes codes can be recorded only on hospital claims, so patients seen only in primary care count in the denominator but cannot have a recorded diabetes code (Appendix A.2). The sample membership file records `r N$deaths_pstv18$text` patient deaths, `r N$crude_pct$text` of the cohort. The membership file records deaths from 2017 only. Of the admissions with a skin code, `r N$cfr_inp$text` ended in death in hospital (@tbl-mort).
+
+```{r}
+#| label: tbl-dm
+#| tbl-cap: "Patients with a skin infection who also carry a diabetes code. Unit: patients in the sample; per cent"
+# Table F.5: patients with a skin infection who also carry a diabetes code (E10-E14) on a hospital claim. Reads A$dm_skininf_link; adds sheet F5_dm_skininf_link.
+dlk <- A$dm_skininf_link
+ddf <- data.frame(metric = c("Skin-infection patients (L00-08)", "  with a diabetes comorbidity (E10-14)", "  % (diabetes-associated skin-infection proxy)"), value = c(fmt(dlk$n_skininf), fmt(dlk$n_skininf_dm), paste0(dlk$pct_dm, "%")))
+disp <- data.frame(Measure = c("Patients with a skin-infection code (L00 to L08) on any claim", "Of whom with a diabetes code (E10 to E14) on a hospital claim", "Share with a diabetes code (%)"), Value = ddf$value)
+gtab(disp, "F5_dm_skininf_link", raw = ddf) |> gt::cols_align(align = "right", columns = Value)
+```
+
+*Note.* The analysis reads the diabetes code from the first diagnosis field, the second diagnosis field and the secondary diagnoses of hospital claims. A diabetes code marks a risk of skin infection and does not measure diabetes control. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-mort
+#| tbl-cap: "Deaths recorded in the membership file and case fatality of the admissions with a skin code. Unit: patients in the sample; per cent; admissions in the sample"
+# Table F.6: deaths recorded in the membership file and the case fatality of all admissions with a skin code. Reads A$cfr_inp and A$mort_overall; adds sheet F6_mortality.
+mo <- A$mort_overall; cfr <- A$cfr_inp
+modf <- data.frame(metric = c("Recorded deaths (PSTV18, all-cause)", "% cohort (crude)", "Overall skin inpatient CFR (FKL14=3)"),
+                   value = c(fmt(mo$deaths_pstv18), paste0(mo$crude_pct, "%"), paste0(cfr$cfr_pct, "%")))
+disp <- data.frame(Measure = c("Deaths recorded in the membership file, all causes (sample)", "Share of the patients (crude, %)", "Case fatality of the admissions with a skin code (%)"), Value = modf$value)
+gtab(disp, "F6_mortality", raw = modf) |> gt::cols_align(align = "right", columns = Value)
+```
+
+*Note.* The membership file records deaths from 2017 only, so the crude share is a lower bound. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Hypertension and diabetes were the other diseases recorded most often, and most patients with a hospital claim had no other recorded disease.** The recorded shares for hypertension and diabetes were `r N$cm_ht$text` and `r N$cm_dm$text`, respectively, among all patients and `r N$cm_ht_h$text` and `r N$cm_dm_h$text` among patients with a hospital claim (@fig-comorbid, Appendix A.2). Among patients with a hospital claim who could be classified, `r N$cc0$text` had none of the five diseases, `r N$cc1$text` had one, `r N$cc2$text` had two and `r N$cc3$text` had three or more (@tbl-cc). The analysis identifies the diseases from hospital claims, so shares among all patients are lower bounds.
+
+```{r}
+#| label: fig-comorbid
+#| fig-cap: "**Hypertension and diabetes were the other diseases recorded most often among the patients.** Per cent of all patients with the disease recorded on a hospital claim. Unit: per cent of patients in the sample. The denominator holds all patients, including patients who were seen only in primary care and have no hospital claim. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure G.1: other diseases among the patients (per cent of patients with the code on a hospital claim). Reads A$comorbid; adds sheet G1_comorbidity.
+cm <- A$comorbid |> mutate(komorbid = fct_reorder(komorbid, n_pts))
+addXL("G1_comorbidity", A$comorbid)
+ggplot(cm |> mutate(komorbid = dl(komorbid)), aes(pct, komorbid)) + geom_col(fill = NAVY, width = .66) +
+  geom_text(aes(label = paste0(pct, "%")), hjust = -0.1, size = 3, color = NAVY, fontface = "bold") +
+  scale_x_continuous(expand = expansion(mult = c(0, .16))) +
+  labs(x = "Share of all patients (%)", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-cc
+#| tbl-cap: "Number of the five disease groups recorded for each classified patient. Unit: patients in the sample; per cent"
+# Table G.2: number of the five disease groups (diabetes, hypertension, obesity, anaemia, kidney disease) per patient; patients for whom a group could not be tested are left out. Reads A$comorbid_count and A$comorbid_count_excluded; adds sheet G2_comorbid_count.
+cc2 <- A$comorbid_count
+gtab(cc2, "G2_comorbid_count", labels = c(n_komorbid = "Number of disease groups", n_pts = "Patients (sample)", pct = "Share (%)"), dec1 = "pct")
+```
+
+*Note.* The table excludes `r fmt(A$comorbid_count_excluded)` patients because none of the excluded patients’ hospital claims carry both the first diagnosis field and the secondary diagnoses, so at least one disease group could not be tested. The remaining `r fmt(sum(A$comorbid_count$n_pts))` patients form the denominator. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.

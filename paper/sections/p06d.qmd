@@ -1,0 +1,168 @@
+## RQ7: What do the claims cost JKN? {#sec-rq7}
+
+### Spending by year and by service {#sec-rq7-year}
+
+**The verified amount of the hospital claims with a skin code was IDR `r N$cost24$text` billion in 2024, against IDR `r N$cost15$text` billion in 2015, and IDR `r N$cost_total_tn$text` trillion over the ten years.** The amount is an upper bound because a claim with a skin code only among the secondary diagnoses contributes the full claim amount (Appendix A.2). The amount rose in every year except 2016 and 2020 (@fig-cost). The mean amount per claim was IDR `r N$mean15$text` in 2015 and IDR `r N$mean24$text` in 2024, with medians of IDR `r N$med15$text` in 2015 and IDR `r N$med24$text` in 2024. Admissions accounted for IDR `r N$inp_cost_bn$text` billion, `r N$inp_cost_share$text` of the total. Admissions with a skin infection other than cellulitis accounted for IDR `r N$cost_inf_inp$text` billion, while admissions for cellulitis added IDR `r N$cost_cell$text` billion (@tbl-cost-setting). Hospital outpatient care for skin disease accounted for IDR `r N$cost_out$text` billion. The mean outpatient amount was IDR `r N$cost_out_mean$text` per claim, compared with IDR `r N$cost_cell_mean$text` per admission for cellulitis.
+
+```{r}
+#| label: fig-cost
+#| fig-cap: "**The verified amount of the hospital claims with a skin code rose from IDR 672 billion in 2015 to IDR 2,843 billion in 2024.** Weighted verified amount (FKL48) of the hospital claims with a skin or leprosy code, by year. Unit: IDR billion, weighted. The amount includes claims that carry a skin code only among the secondary diagnoses and is an upper bound. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.2
+# Figure H.1: verified claim cost (FKL48, weighted) of skin disease by year, billions IDR. Reads A$cost_year; adds sheet H1_cost_year.
+cy <- A$cost_year
+addXL("H1_cost_year", cy)
+ggplot(cy, aes(yr, total_bil_idr)) + geom_col(fill = NAVY, width = .66) +
+  geom_text(aes(label = fmt(total_bil_idr)), vjust = -0.5, size = 2.7, color = NAVY) +
+  yrx() + scale_y_continuous(expand = expansion(mult = c(0, .12))) +
+  labs(x = NULL, y = "IDR billion") + th()
+```
+
+```{r}
+#| label: tbl-cost-setting
+#| tbl-cap: "Verified amount by category of service. Unit: hospital claims in the sample; IDR billion (weighted); IDR per claim"
+# Table H.2: verified amount by category of service (admissions with cellulitis, other skin infection, other skin disease, leprosy, and outpatient care). Reads A$cost_setting; adds sheet H2_cost_setting.
+cs <- A$cost_setting
+gtab(mutate(cs, kategori = dl(kategori)), "H2_cost_setting", labels = c(kategori = "Category of service", n_claims = "Claims (sample)", total_bil_idr = "Amount (IDR billion, weighted)", mean_cost = "Mean amount per claim (IDR)"), dec1 = "total_bil_idr", raw = cs)
+```
+
+*Note.* Admissions are hospital claims with an inpatient setting, and the categories are exclusive. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Spending by diagnostic group and by package {#sec-rq7-group}
+
+**Skin infections carried the largest amount among the diagnostic groups, IDR `r N$cg_inf$text` billion or `r N$cg_inf_share$text` of the total, followed by other skin disease with IDR `r N$cg_oth$text` billion.** Dermatitis and eczema accounted for IDR `r N$cg_derm$text` billion across `r N$cg_derm_claims$text` claims, with a mean of IDR `r N$cg_derm_mean$text` per claim compared with IDR `r N$cg_inf_mean$text` per claim for skin infections (@tbl-cost-group). Psoriasis accounted for IDR `r N$cg_psor$text` billion and leprosy for IDR `r N$cg_lep$text` billion. The claim code determines the diagnostic group, so the groups classify claims and differ from the patient groups in @sec-rq3. The package for minor chronic diseases had the largest amount, IDR `r N$cbg1_bn$text` billion across `r N$cbg1_n$text` claims (@tbl-cbg). The package for long-term mechanical ventilation without tracheostomy, severe level, accounted for IDR `r N$cbg3_bn$text` billion across `r N$cbg3_n$text` claims, at a mean of IDR `r N$cbg3_mean$text` per claim.
+
+```{r}
+#| label: tbl-cost-group
+#| tbl-cap: "Verified amount by diagnostic group of the claim. Unit: hospital claims in the sample; IDR billion (weighted); IDR per claim"
+# Table H.2b: verified amount by diagnostic group of the claim. Reads A$cost_group; adds sheet H2_cost_group.
+cg <- A$cost_group |> filter(!is.na(grp)) |> select(grp, n_claims, total_bil_idr, mean_cost)
+gtab(mutate(cg, grp = dl(grp)), "H2_cost_group", labels = c(grp = "Diagnostic group of the claim", n_claims = "Claims (sample)", total_bil_idr = "Amount (IDR billion, weighted)", mean_cost = "Mean amount per claim (IDR)"), dec1 = "total_bil_idr", raw = cg)
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-cbg
+#| tbl-cap: "The twelve INA-CBG packages with the largest verified amount. Unit: hospital claims in the sample; IDR billion (weighted); IDR per claim"
+# Table H.4: the twelve INA-CBG packages with the largest verified amount. Reads A$cbg_top; adds sheet H4_cbg_top.
+cb <- A$cbg_top |> head(12) |> mutate(cbg = stringr::str_to_title(cbg))
+gtab(cb, "H4_cbg_top", labels = c(cbg = "INA-CBG package (text of the claim)", n_claims = "Claims (sample)", total_bil_idr = "Amount (IDR billion, weighted)", mean_cost = "Mean amount per claim (IDR)"), dec1 = "total_bil_idr")
+```
+
+*Note.* The package text is as recorded in the claim, in Indonesian or in English. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Concentration of spending {#sec-rq7-pareto}
+
+**The costliest 10% of the patients carried `r N$par10$text` of the verified amount, and the costliest 1% carried `r N$par1$text`.** The costliest 5% accounted for `r N$par5$text` and the costliest 20% for `r N$par20$text` of the amount (@fig-pareto). The analysis ranks only patients with a verified amount, using the total verified amount across all claims for each patient.
+
+```{r}
+#| label: fig-pareto
+#| fig-cap: "**The costliest 1% of the patients carried one fifth of the verified amount, and the costliest 20% carried three quarters.** Share of the weighted verified amount held by the costliest 1, 5, 10 and 20 per cent of the weighted patients. Unit: per cent of the amount. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure H.3: share of the verified amount held by the costliest 1, 5, 10 and 20 per cent of the patients. Reads A$pareto; adds sheet H3_pareto.
+pa <- A$pareto
+addXL("H3_pareto", pa)
+ggplot(pa, aes(factor(top_pct), spend_share)) + geom_col(fill = AMBER, width = .6) +
+  geom_text(aes(label = paste0(spend_share, "%")), vjust = -0.5, size = 3.2, color = NAVY, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 100), expand = expansion(mult = c(0, .1))) +
+  labs(x = "Costliest share of the patients (%)", y = "Share of the amount (%)") + th()
+```
+
+## RQ8: Is access to care equal across membership segments and provinces? {#sec-rq8}
+
+### Representation against the members {#sec-rq8-repr}
+
+**Formal-sector employees are over-represented among the patients, and the subsidised segment PBI APBD is under-represented.** The representation index is the share of patients divided by the share of members. The index was `r N$ri_ppu$text` for formal-sector employees (PPU), `r N$ri_apbd$text` for PBI APBD, `r N$ri_mp$text` for Maluku and Papua and `r N$ri_java$text` for Java (@tbl-repr). The index describes representation among patients served relative to enrolment. Need is outside the index’s scope.
+
+```{r}
+#| label: tbl-repr
+#| tbl-cap: "Representation index of the patients by membership segment and island. Unit: per cent of weighted patients; per cent of weighted members; ratio"
+# Table I.0: representation index of the patients against the general JKN membership (share of patients divided by share of members). Reads A$repr_index; adds sheet I1_representation_index.
+ri <- A$repr_index |> filter(char %in% c("Segmentasi (Membership)", "Membership Segment", "Pulau", "Island")) |> select(char, level, Overall, GeneralPop, repr) |> arrange(char, desc(repr))
+gtab(mutate(ri, char = dl(char), level = dl(level)), "I1_representation_index", labels = c(char = "Characteristic", level = "Group", Overall = "Share of patients (%)", GeneralPop = "Share of members (%)", repr = "Representation index"),
+     dec1 = c("Overall", "GeneralPop"), dec2 = "repr", raw = ri)
+```
+
+*Note.* A value above 1 means the group accounts for a larger share of patients than of members. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Served rate by province {#sec-rq8-prov}
+
+**The cumulative served rate was highest in Aceh, `r N$prov_hi$text` per 100,000 members, and lowest in Papua, `r N$prov_lo$text`.** By island, the rate was `r N$isl_rate_java$text` in Java and `r N$isl_rate_mp$text` in Maluku and Papua (@tbl-prov-rate, @fig-map). The rate divides the weighted patients over ten years by the weighted members of the sample, so the rate is cumulative and lower than a rate based on the council total. A low provincial rate signals limited access or recording; the claims do not show whether the burden of skin disease is lower.
+
+```{r}
+#| label: tbl-prov-rate
+#| tbl-cap: "Cumulative served rate in the six provinces with the highest rate and the four provinces with the lowest rate. Unit: weighted patients and weighted members; patients per 100,000 members"
+# Table I.1: served rate per 100,000 members, six highest and four lowest named provinces. Reads A$served_rate_prov; adds sheet I2_served_rate_prov.
+srp <- A$served_rate_prov |> filter(prov_name != "Tidak diketahui", prov_name != "Unknown") |> select(prov_name, island, skin_wt, genpop_wt, rate_per100k) |> arrange(desc(rate_per100k))
+tb <- rbind(head(srp, 6), tail(srp, 4))
+gtab(mutate(tb, island = dl(island)), "I2_served_rate_prov", labels = c(prov_name = "Province", island = "Island", skin_wt = "Patients (weighted)", genpop_wt = "Members (weighted)", rate_per100k = "Patients per 100,000 members"), raw = tb)
+```
+
+*Note.* The rate is cumulative over 2015 to 2024. The table excludes records without a named province. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-map
+#| fig-cap: "**The cumulative served rate was highest in Aceh, the Riau Islands, Yogyakarta, Jakarta and Bali and lowest in the provinces of Maluku and Papua.** Weighted patients of the ten years per 100,000 weighted members of the sample, by province. Unit: patients per 100,000 members. The map shows where patients were served and not where skin disease is frequent. The provinces of Papua are drawn as one area. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; boundaries of the province map."
+#| fig-width: 8
+#| fig-height: 3.6
+# Figure I.1: province map of the served rate per 100,000 members (access and detection map, not burden). Reads A$served_rate_prov and geo/; writes outputs/I_served_rate_map_EN.svg and .png.
+srm <- A$served_rate_prov |> dplyr::filter(!grepl("diketahui|unknown", prov_name, ignore.case = TRUE))
+.m <- tryCatch({ source("R/arc_map.R")
+  arc_map(srm, region = "prov_name", value = "rate_per100k", level = "province", out = file.path(OUT_DIR, paste0("I_served_rate_map_", LANG)),
+          legend = "per 100k", palette = "burden", collapse_papua = TRUE) }, error = function(e) NULL)
+if (!is.null(.m)) {
+  print(.m$plot + ggplot2::labs(title = NULL, subtitle = NULL, caption = NULL))
+} else {
+  ggplot(head(srm, 15), aes(rate_per100k, reorder(prov_name, rate_per100k))) + geom_col(fill = BLUE) + labs(x = "Patients per 100,000 members", y = NULL) + th()
+}
+```
+
+### Served rate by membership segment {#sec-rq8-seg}
+
+**The cumulative served rate was `r N$icl_nonpbi$text` per 1,000 members in the segments that are not subsidised and `r N$icl_pbi$text` in the subsidised segments, a ratio of `r N$icl_agg$text`.** Formal-sector employees had the highest rate, `r N$seg_ppu$text` per 1,000 members, and the subsidised segment PBI APBD had the lowest, `r N$seg_apbd$text` (@fig-ses). The psoriasis rate shows a steeper gradient, with `r N$psor_pbpu$text` per 100,000 members for informal self-paying members versus `r N$psor_apbn$text` for the subsidised segment PBI APBN (@fig-ses-psor). The Kakwani concentration index was `r N$ci$text`, with a positive value meaning served patients are concentrated in the segments ordered as less poor (@tbl-equity). The inverse care law ratio comparing the informal self-paying segment with the subsidised segments was `r N$icl_pbpu$text`.
+
+```{r}
+#| label: fig-ses
+#| fig-cap: "**The cumulative served rate was higher in the segments that are not subsidised than in the subsidised segments.** Weighted patients of the ten years per 1,000 weighted members of the sample, by membership segment. Unit: patients per 1,000 members. The segments are coloured by subsidy. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4
+# Figure I.2: served skin rate per 1,000 members by membership segment (subsidised against not subsidised). Reads A$ses_gradient; adds sheet I3_ses_gradient_skin.
+sg <- A$ses_gradient |> mutate(segmen = fct_reorder(segmen, rate_per1000))
+addXL("I3_ses_gradient_skin", A$ses_gradient |> select(segmen, pbi, skin_wt, genpop_wt, rate_per1000))
+ggplot(sg |> mutate(segmen = dl(segmen), pbi = dl(pbi)), aes(rate_per1000, segmen, fill = pbi)) + geom_col(width = .66) +
+  geom_text(aes(label = rate_per1000), hjust = -0.1, size = 3, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = setNames(c(AMBER, NAVY), dl(c("PBI (subsidised)", "Non-PBI"))), name = NULL) +
+  scale_x_continuous(expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients per 1,000 members", y = NULL) + th()
+```
+
+```{r}
+#| label: fig-ses-psor
+#| fig-cap: "**The cumulative served rate of psoriasis was about three to four times higher in the segments that are not subsidised than in the subsidised segments.** Weighted patients with psoriasis of the ten years per 100,000 weighted members of the sample, by membership segment. Unit: patients per 100,000 members. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4
+# Figure I.2b: psoriasis rate per 100,000 members by membership segment. Reads A$ses_gradient_psor; adds sheet I3_ses_gradient_psor.
+sge <- A$ses_gradient_psor |> mutate(segmen = fct_reorder(segmen, rate_per100k))
+addXL("I3_ses_gradient_psor", A$ses_gradient_psor |> select(segmen, pbi, psor_wt, genpop_wt, rate_per100k))
+ggplot(sge |> mutate(segmen = dl(segmen), pbi = dl(pbi)), aes(rate_per100k, segmen, fill = pbi)) + geom_col(width = .66) +
+  geom_text(aes(label = rate_per100k), hjust = -0.1, size = 3, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = setNames(c(AMBER, NAVY), dl(c("PBI (subsidised)", "Non-PBI"))), name = NULL) +
+  scale_x_continuous(expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients with psoriasis per 100,000 members", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-equity
+#| tbl-cap: "Concentration index and inverse care law ratios of the served rate. Unit: index; ratio; patients per 1,000 members"
+# Table I.3: formal equity of the served rate by segment (Kakwani concentration index and inverse care law ratios). Reads ci and icl of R/08_equity.R; adds sheet I5_formal_equity.
+eqdf <- data.frame(metric = c("Concentration Index (Kakwani), served skin disease", "Inverse care law: non-PBI / PBI ratio (aggregate)", "Inverse care law: PBPU / mean PBI ratio",
+                              "PBI served skin rate (per 1,000)", "Non-PBI served skin rate (per 1,000)"),
+                   value = c(ifelse(is.na(ci$CI), ci$flag, sprintf("%+.3f", ci$CI)), sprintf("%.2f x", icl$icl_aggregate), sprintf("%.2f x", icl$icl_pbpu), sprintf("%.1f", icl$r_pbi), sprintf("%.1f", icl$r_nonpbi)))
+disp <- data.frame(Measure = c("Concentration index (Kakwani) of the served patients", "Inverse care law ratio: segments not subsidised to subsidised segments", "Inverse care law ratio: informal self-paying segment to subsidised segments",
+                               "Rate of the subsidised segments (patients per 1,000 members)", "Rate of the segments not subsidised (patients per 1,000 members)"), Value = eqdf$value)
+gtab(disp, "I5_formal_equity", raw = eqdf) |> gt::cols_align(align = "right", columns = Value)
+```
+
+*Note.* The concentration index uses membership segment as an ordinal proxy for socioeconomic position because claims carry no household wealth. The fixed order is PBI central, PBI regional, informal self-paying, formal-sector employee and non-worker. The index describes membership segments and provides no measure of wealth. A concentration index of wealth needs household data from a survey, and the most reliable signal of inequality in the claims is the inverse care law ratio between the subsidised segments and the segments that are not subsidised. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.

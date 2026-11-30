@@ -1,0 +1,192 @@
+## RQ3: Which diagnostic groups do the patients belong to, and how do patients with chronic dermatitis and psoriasis use care? {#sec-rq3}
+
+### The diagnostic groups {#sec-rq3-groups}
+
+**Dermatitis and eczema were the diagnostic group of `r N$g_derm$text` of the weighted patients, followed by skin infections with `r N$g_inf$text`.** Urticaria accounted for `r N$g_urt$text` of the patients, other skin disease for `r N$g_oth$text`, psoriasis for `r N$g_psor$text` and leprosy for `r N$g_lep$text` (@fig-groups). Over ten years, dermatitis and eczema alone represented `r N$g_derm_n$text` weighted patients. Psoriasis and leprosy were small groups in the sample (`r N$psor_grp_raw$text` and `r N$lep_group_raw$text` patients, respectively), so figures for both groups have wide sampling uncertainty.
+
+```{r}
+#| label: fig-groups
+#| fig-cap: "**Dermatitis and eczema dominate the patients, and psoriasis and leprosy are small groups.** Weighted patients by diagnostic group, with the share of all patients. Unit: weighted patients; a patient takes the lowest-ranked group among the claims of the patient. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.9
+# Figure A.3: patients by diagnostic group (bars with weighted count and per cent). Reads A$strata_patient; adds sheet A3_diagnostic_subgroups.
+sp <- A$strata_patient |> mutate(grp = fct_reorder(grp, weighted))
+addXL("A3_diagnostic_subgroups", sp)
+ggplot(sp |> mutate(grp = dl(grp)), aes(weighted, grp, fill = grp)) + geom_col(width = .72, show.legend = FALSE) +
+  geom_text(aes(label = paste0(fmt(weighted), " (", pct_w, "%)")), hjust = -0.03, size = 3, color = NAVY) +
+  scale_fill_manual(values = GRPCOL) +
+  scale_x_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .36))) +
+  labs(x = "Patients (weighted)", y = NULL) + th()
+```
+
+### Leprosy {#sec-rq3-leprosy}
+
+**The sample holds `r N$lep_any_raw$text` patients with a leprosy code on any claim, and `r N$lep_group_raw$text` of the patients have no skin code on any claim.** The remaining `r N$lep_withL_raw$text` patients also have a skin code and belong to the diagnostic group for the skin code. Hospital claims with a leprosy code numbered `r N$lep_claims$text`, including `r N$lep_inp$text` admissions, and carried a verified amount of IDR `r N$lep_cost$text` billion (@tbl-lep). National programmes treat leprosy, and the claims record only the care JKN pays for, so the count of patients with leprosy is a lower bound.
+
+```{r}
+#| label: tbl-lep
+#| tbl-cap: "Patients, claims and amounts with a leprosy code. Unit: patients, claims and contacts in the sample and weighted; IDR billion (weighted)"
+# Table F0.2: the leprosy (A30) group in numbers: patients with an A30 code on any contact, patients with A30 only, patients who also carry an L code, claims, contacts and verified cost. Reads A$leprosy; adds sheet F0_leprosy.
+lp <- A$leprosy; n <- nrow(lp)
+disp <- data.frame(Indicator = lp$metric, `Sample (raw)` = fmt(lp$raw), Weighted = c(fmt(lp$wt[-n]), sprintf("%.1f", lp$wt[n])), check.names = FALSE)
+gtab(disp, "F0_leprosy", raw = lp) |> gt::cols_align(align = "right", columns = c(`Sample (raw)`, Weighted))
+```
+
+*Note.* The last row counts hospital claims with a verified amount above zero and reports the amount in IDR billion. The group of leprosy holds the patients whose every claim carries the leprosy code. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Chronic dermatitis {#sec-rq3-chronic}
+
+**More than a third of the patients with dermatitis or eczema, `r N$chr_pct$text`, were seen in two or more calendar years, a pattern of recurrent care.** Among the `r N$chr_derm_n$text` patients with a dermatitis or eczema code, `r N$chr_n$text` were seen in at least two distinct years. The median interval between two hospital contacts for the same patient was `r N$gap_median$text` days (@fig-years). Most patients were seen in one calendar year (`r N$ya1$text` of the weighted patients), while `r N$ya5$text` were seen in five or more years. The recurrent-care share is a lower bound because patients first seen in the final years had little time to return (Appendix A.2).
+
+```{r}
+#| label: fig-years
+#| fig-cap: "**Seven in ten patients were seen in one calendar year, and about three in ten were seen in two or more years.** Share of the weighted patients by the number of distinct calendar years with a skin claim. Unit: share of weighted patients. The number of years with a claim is a proxy for a chronic pattern of care and does not measure severity. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4
+# Figure F.2: number of distinct years with a skin claim per patient. Reads A$years_active_dist; adds sheet F2_years_active.
+yad <- A$years_active_dist |> arrange(ya) |> mutate(ya_lab = factor(ya_lab, levels = ya_lab))
+addXL("F2_years_active", yad)
+ggplot(yad, aes(ya_lab, pct, fill = ya_lab)) + geom_col(width = .66, show.legend = FALSE) +
+  geom_text(aes(label = paste0(pct, "%")), vjust = -0.5, size = 3, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = COLS7[1:nrow(yad)]) +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .14))) +
+  labs(x = "Distinct years with a skin claim", y = "Share of patients (%)") + th()
+```
+
+### Psoriasis {#sec-rq3-psoriasis}
+
+**Most patients with psoriasis were seen in hospital care, and `r N$psor_fkrtl$text` had a hospital claim.** The sample holds `r N$psor_raw$text` patients with psoriasis, representing `r N$psor_wt$text` weighted patients. Among patients with psoriasis, `r N$psor_inp$text` were ever admitted and `r N$psor_chronic$text` were seen in two or more years (@fig-psor-tier, @tbl-psor). The median and mean verified claim amounts per patient with psoriasis were IDR `r N$psor_median$text` and IDR `r N$psor_mean$text`. The claims record no drug names, so hospital care is a proxy for treatment intensity. The figures do not count patients on systemic drugs or biologics.
+
+```{r}
+#| label: fig-psor-tier
+#| fig-cap: "**Two in three patients with psoriasis were seen in hospital outpatient care only, and about three in ten in primary care only.** Weighted patients with psoriasis by the highest level of care. Unit: weighted patients; the label gives the share. Hospital care is a proxy for the intensity of treatment, because the claims carry no drug names. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.4
+# Figure F.3: care of the patients with psoriasis by tier (admission, hospital outpatient care, primary care only). Reads A$psoriasis_tier; adds sheet F3_psoriasis_tier.
+pt3 <- A$psoriasis_tier |> mutate(tier = fct_reorder(tier, wt))
+addXL("F3_psoriasis_tier", A$psoriasis_tier)
+ggplot(pt3 |> mutate(tier = dl(tier)), aes(wt, tier, fill = tier)) + geom_col(show.legend = FALSE, width = .66) +
+  geom_text(aes(label = paste0(pct, "%")), hjust = -0.1, size = 3, color = NAVY, fontface = "bold") +
+  scale_fill_manual(values = setNames(COLS7[1:nrow(pt3)], dl(levels(pt3$tier)))) +
+  scale_x_continuous(labels = label_number(scale = 1e-3, suffix = "K"), expand = expansion(mult = c(0, .16))) +
+  labs(x = "Patients with psoriasis (weighted)", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-psor
+#| tbl-cap: "Care of the patients with psoriasis. Unit: patients in the sample and weighted; per cent of the patients; IDR per patient"
+# Table F.3: patients with psoriasis, the shares with hospital care, an admission and a chronic pattern, and the amount per patient. Reads A$psoriasis_care; adds sheet F3_psoriasis_summary.
+pc3 <- A$psoriasis_care
+pdf3 <- data.frame(metric = c("Psoriasis patients (sample)", "Psoriasis patients (weighted)", "% with specialist/hospital care (FKRTL)", "% with inpatient care (systemic proxy)",
+                              "% with a chronic pattern (>=2 years)", "Median cost per psoriasis patient (IDR)"),
+                   value = c(fmt(pc3$n_psor), fmt(pc3$wt_psor), paste0(pc3$pct_fkrtl, "%"), paste0(pc3$pct_inp, "%"), paste0(pc3$pct_chronic, "%"), fmt(pc3$median_cost)))
+disp <- data.frame(Measure = c("Patients with psoriasis (sample)", "Patients with psoriasis (weighted)", "Share with a hospital claim", "Share with an admission",
+                               "Share seen in two or more years", "Median verified amount per patient (IDR)"), Value = pdf3$value)
+gtab(disp, "F3_psoriasis_summary", raw = pdf3) |> gt::cols_align(align = "right", columns = Value)
+```
+
+*Note.* The shares use patients in the sample as the denominator. The amount per patient sums the verified amounts of hospital claims with a psoriasis code. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ4: Where is the care delivered? {#sec-rq4}
+
+### Primary care and hospital care {#sec-rq4-levels}
+
+**Four in five patients were seen only in primary care, `r N$cov_fktp$text` of the weighted patients.** Of the weighted patients, `r N$cov_both$text` were seen at both levels and `r N$cov_hosp$text` only in hospital (@fig-coverage, @tbl-coverage). The diagnostic mix differed between patients with a hospital claim and patients with a primary-care claim. Skin infections accounted for `r N$t1_inf_fkrtl$text` of patients with a hospital claim and `r N$t1_inf_fktp$text` of patients with a primary-care claim, while dermatitis and eczema accounted for `r N$t1_derm_fkrtl$text` and `r N$t1_derm_fktp$text`, respectively (@tbl-table1). Primary care recorded `r N$fktp_derm_share$text` of primary-care contacts as dermatitis or eczema (@tbl-fktp-dx).
+
+```{r}
+#| label: fig-coverage
+#| fig-cap: "**Four in five patients were seen only in primary care.** Weighted patients by the level of care at which a skin or leprosy code was recorded. Unit: weighted patients; the label gives the share. A patient seen at both levels counts once, in the group of both levels. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.2
+# Figure B.1: patients seen in primary care only, hospital only or both. Reads A$coverage; adds sheet B1_coverage through the table chunk.
+cov <- A$coverage |> mutate(grpc = fct_reorder(grpc, wt))
+ggplot(cov |> mutate(grpc = dl(grpc)), aes(wt, grpc, fill = grpc)) + geom_col(show.legend = FALSE, width = .66) +
+  geom_text(aes(label = paste0(pct, "%")), hjust = -0.1, size = 3, color = NAVY) +
+  scale_fill_manual(values = setNames(COLS7[1:nrow(cov)], dl(levels(cov$grpc)))) +
+  scale_x_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients (weighted)", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-coverage
+#| tbl-cap: "Patients by the level of care at which a code was recorded. Unit: patients in the sample; weighted patients; per cent of weighted patients"
+# Table B.1: patients seen in primary care only, hospital only or both. Reads A$coverage; adds sheet B1_coverage.
+cv <- A$coverage |> select(grpc, raw, wt, pct)
+gtab(mutate(cv, grpc = dl(grpc)), "B1_coverage", labels = c(grpc = "Level of care", raw = "Patients (sample)", wt = "Patients (weighted)", pct = "Share (%)"), dec1 = "pct", raw = cv)
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-fktp-dx
+#| tbl-cap: "Primary-care contacts by diagnostic group. Unit: contacts in the sample; weighted contacts"
+# Table B.2: primary-care (FKTP) contacts by diagnostic group. Reads A$fktp_dx; adds sheet B2_fktp_dx.
+fd <- A$fktp_dx |> filter(!is.na(grp)) |> select(grp, raw, wt) |> arrange(desc(wt))
+gtab(mutate(fd, grp = dl(grp)), "B2_fktp_dx", labels = c(grp = "Diagnostic group", raw = "Contacts (sample)", wt = "Contacts (weighted)"), raw = fd)
+```
+
+*Note.* The unit is one primary-care claim, not the patient. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Hospital outpatient care and admissions {#sec-rq4-setting}
+
+**Hospital outpatient visits made up `r N$out_share$text` of the hospital claims with a skin code, and admissions made up the rest.** The sample holds `r N$out_raw$text` outpatient visits and `r N$inp_raw$text` admissions, with weighted claims numbering `r N$out_wt$text` and `r N$inp_wt$text`, respectively (@fig-setting). Stays averaged `r N$los_mean_all$text` days and varied by diagnostic group and hospital class (@tbl-los, @tbl-los-class). Admissions for skin infections lasted `r N$los_inf_mean$text` days on average, compared with `r N$los_lep_mean$text` days for leprosy. Admissions in class A hospitals lasted `r N$los_a$text` days, compared with `r N$los_d$text` days in class D hospitals.
+
+```{r}
+#| label: fig-setting
+#| fig-cap: "**Hospital outpatient visits make up nine in ten of the hospital claims with a skin code.** Weighted hospital claims by setting. Unit: weighted hospital claims. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3
+# Figure C.1: hospital (FKRTL) claims split into outpatient visits and admissions. Reads A$setting_split; adds sheet C1_setting.
+ss <- A$setting_split |> mutate(setting = fct_reorder(setting, wt))
+addXL("C1_setting", A$setting_split)
+ggplot(ss |> mutate(setting = dl(setting)), aes(wt, setting, fill = setting)) + geom_col(show.legend = FALSE, width = .6) +
+  geom_text(aes(label = fmt(wt)), hjust = -0.05, size = 3, color = NAVY) +
+  scale_fill_manual(values = setNames(c(BLUE, NAVY), dl(levels(ss$setting)))) +
+  scale_x_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .16))) +
+  labs(x = "Hospital claims (weighted)", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-los
+#| tbl-cap: "Length of stay of the admissions by diagnostic group. Unit: admissions in the sample; days"
+# Table C.2: length of stay of the admissions by diagnostic group (days: mean, median and quartiles). Reads A$los; adds sheet C2_los_group.
+sl <- A$los |> filter(!is.na(grp), n_inp >= 20) |> select(grp, n_inp, mean_los, median_los, q1, q3)
+gtab(mutate(sl, grp = dl(grp)), "C2_los_group", labels = c(grp = "Diagnostic group", n_inp = "Admissions (sample)", mean_los = "Mean (days)", median_los = "Median (days)", q1 = "First quartile (days)", q3 = "Third quartile (days)"),
+     dec1 = "mean_los", raw = sl)
+```
+
+*Note.* The table includes admissions lasting 0 to 365 days and excludes groups with fewer than 20 admissions. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-los-class
+#| tbl-cap: "Length of stay of the admissions by class of the hospital. Unit: admissions in the sample; days"
+# Table C.2b: length of stay of the admissions by class of the hospital. Reads A$los_class; adds sheet C2_los_class.
+lc <- A$los_class |> filter(n_inp >= 20)
+gtab(mutate(lc, kelas_rs = dl(kelas_rs)), "C2_los_class", labels = c(kelas_rs = "Class of the hospital", n_inp = "Admissions (sample)", mean_los = "Mean (days)", median_los = "Median (days)"), dec1 = "mean_los", raw = lc)
+```
+
+*Note.* Hospital class comes from the hospital type recorded in the claim. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Ownership of the hospitals and the emergency department {#sec-rq4-owner}
+
+**Private hospitals provided `r N$own_private$text` of the weighted hospital claims, and public hospitals provided `r N$own_public$text`.** Emergency departments accounted for `r N$ed19$text` of hospital claims in 2019 and `r N$ed24$text` in 2024 (@tbl-owner, @tbl-ed). The emergency department is therefore the entry point for a small share of hospital contacts, in line with the sub-acute course of most skin conditions.
+
+```{r}
+#| label: tbl-owner
+#| tbl-cap: "Hospital claims by ownership of the hospital. Unit: hospital claims in the sample; weighted hospital claims"
+# Table C.3: hospital claims by ownership of the hospital. Reads A$ownership; adds sheet C3_ownership.
+ow <- A$ownership
+gtab(mutate(ow, owner = dl(owner)), "C3_ownership", labels = c(owner = "Ownership", raw = "Claims (sample)", wt = "Claims (weighted)"), raw = ow)
+```
+
+*Note.* The hospital claim's owner code identifies ownership. Private hospitals carry code 9 and public hospitals carry codes 1 to 8. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-ed
+#| tbl-cap: "Share of the hospital claims that were made in the emergency department, by year. Unit: hospital claims in the sample; per cent"
+# Table C.4: hospital claims made in the emergency department, by year from 2019. Reads A$emergency_year; adds sheet C4_emergency.
+ey <- A$emergency_year |> filter(yr >= 2019) |> select(yr, raw_igd, tot_fkrtl, pct_igd)
+gtab(mutate(ey, yr = as.character(yr)), "C4_emergency", labels = c(yr = "Year", raw_igd = "Emergency claims (sample)", tot_fkrtl = "Hospital claims (sample)", pct_igd = "Share (%)"), dec1 = "pct_igd", raw = ey)
+```
+
+*Note.* A clinic code of 7 or 14 in a hospital claim identifies the emergency department. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.

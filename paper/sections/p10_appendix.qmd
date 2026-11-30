@@ -1,0 +1,188 @@
+# Appendix {.unnumbered}
+
+## A.1 Corrections of this edition {.unnumbered #sec-app-corrections}
+
+The numbers of every table of edition 3 are unchanged in this edition. The statements and labels of @tbl-corrections changed, because a statement or a label did not match the table that the statement or the label describes.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements and labels that changed in this edition against edition 3"
+# Table of the corrections, edition 3 to this edition. Reads nothing; registers the number of rows in the register of numbers (R/11_numbers.R); writes nothing.
+CORR <- data.frame(
+  Item = c("Stable cohort", "Rows of the cohort table", "Unit of the table of primary-care diagnoses", "Denominator of the other diseases", "Verified amount in the leprosy table",
+           "Community prevalence of skin disease", "Mortality by diagnostic group", "Name of the served rate", "Explanation of the rise of the rate", "Preventable admissions"),
+  `Edition 3` = c("A similar shape of the stable cohort showed that the trend is not an accrual artefact",
+                  "The rows for cellulitis, psoriasis and dermatitis stood under the hospital patients as \"of whom\"",
+                  "Unique primary-care patients",
+                  "Per cent of skin patients, with the diseases read from hospital claims only",
+                  "The column of claims in the sample showed the claims with a verified amount, under the label of patients and contacts",
+                  "One fifth to one third of the population carry a skin condition at any time, stated without a source",
+                  "Skin infection absorbs the largest skin-related mortality",
+                  "Served prevalence",
+                  "The rise reflects widening coverage and access more than rising burden",
+                  "Preventable admissions (ACSC)"),
+  `This edition` = c("The stable cohort cannot test accrual in the other years, because the cohort is chosen on contact at both ends of the period",
+                     "The rows count patients with the code on a claim at either level",
+                     "Contacts, one primary-care claim each",
+                     "The table is unchanged and states that the denominator holds all patients; two denominators are sized in Appendix A.1",
+                     "A note states that the row counts the claims with a verified amount above zero",
+                     "Replaced by the ranking of skin conditions in the Global Burden of Disease studies, with the sources",
+                     "Removed, because the paper does not compute the case fatality by diagnostic group",
+                     "Served rate, a measure of care recorded in JKN and not a prevalence",
+                     "The claims do not show whether the rise reflects more disease, more access or more recording",
+                     "Admissions for a skin infection that primary care could manage, with the definition stated"),
+  check.names = FALSE)
+num("n_corr", nrow(CORR), as.character(nrow(CORR)))
+tab(CORR)
+```
+
+*Note.* The sheets of the companion workbook keep the names and the labels of edition 3, so that the readers of the workbook find the same tables. *Source:* this study.
+
+## A.2 Data checks and choices of the analysis {.unnumbered #sec-app-checks}
+
+The checks quantify how analytical choices affect the results.
+
+### The preventable admissions on two definitions {.unnumbered #sec-app-acsc}
+
+Among admissions with a skin code, the share that primary care could manage is `r N$acsc_pct$text` using the first and second diagnosis fields, compared with `r N$acsc_lead_pct$text` when the claim's leading diagnosis must be a skin infection (@tbl-check-acsc). The paper reports the first definition, and the choice of definition changes the share.
+
+```{r}
+#| label: tbl-check-acsc
+#| tbl-cap: "Admissions for skin infections that primary care could manage on two definitions. Unit: admissions in the sample; per cent"
+# Table: share of the admissions with a skin code that are preventable skin-infection admissions, on the published definition and on the leading diagnosis. Reads the checks of R/10_checks.R; writes outputs/tables/check_acsc.csv.
+gtab(CK$acsc, dec1 = "Share of the admissions (%)")
+```
+
+*Note.* The leading diagnosis is the first non-empty field among the first to the fourth diagnosis fields. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### The case fatality of cellulitis on two scopes {.unnumbered #sec-app-cellulitis}
+
+Case fatality was `r N$cfr_all$text` for admissions with a cellulitis code in any diagnosis field, compared with `r N$cfr_lead$text` for admissions with cellulitis as the leading diagnosis (@tbl-check-cell). Requiring cellulitis as the leading diagnosis leaves `r N$cell_lead_n$text` admissions in the sample, and death counts are small under both definitions.
+
+```{r}
+#| label: tbl-check-cell
+#| tbl-cap: "Case fatality of the admissions with cellulitis on two scopes. Unit: admissions and deaths in the sample; per cent"
+# Table: in-hospital case fatality of the admissions with a cellulitis code in any field and of the admissions whose leading diagnosis is cellulitis. Reads the checks of R/10_checks.R; writes outputs/tables/check_cellulitis.csv.
+gtab(CK$cell, dec1 = "Case fatality (%)")
+```
+
+*Note.* Death in hospital is the discharge status 3. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### The chronic pattern for patients with a long follow-up {.unnumbered #sec-app-chronic}
+
+Among patients with dermatitis or eczema, the share seen in two or more years is `r N$chr_pct$text` overall and `r N$chr_long$text` among patients first seen in 2015 to 2019 (@tbl-check-chronic). Patients first seen in the last years had little time to return, so the overall share is a lower bound of the chronic pattern.
+
+```{r}
+#| label: tbl-check-chronic
+#| tbl-cap: "Patients with dermatitis or eczema who were seen in two or more years, all patients and patients with a long follow-up. Unit: patients in the sample; per cent"
+# Table: share of the patients with dermatitis or eczema seen in two or more calendar years, for all patients and for the patients first seen up to 2019. Reads the checks of R/10_checks.R; writes outputs/tables/check_chronic.csv.
+gtab(CK$chronic, dec1 = "Share (%)")
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### The other diseases and their denominator {.unnumbered #sec-app-comorb}
+
+The shares of other diseases in @fig-comorbid use all `r N$n_pat$text` patients as the denominator, but the diseases come from hospital claims, and `r N$n_hosp_pts$text` of the patients have a hospital claim. Among patients with a hospital claim, hypertension was recorded for `r N$cm_ht_h$text` and diabetes for `r N$cm_dm_h$text` (@tbl-check-comorb). Of `r N$inf_all$text` patients with a skin infection, `r N$inf_hosp$text` had a hospital claim and `r N$inf_dm$text` had a diabetes code. The share with a diabetes code was therefore `r N$dm_pct_h$text` among patients with a skin infection and a hospital claim, compared with `r N$dm_pct$text` among all patients with a skin infection.
+
+```{r}
+#| label: tbl-check-comorb
+#| tbl-cap: "Share of the patients with each disease on two denominators. Unit: patients in the sample; per cent"
+# Table: other diseases on all patients and on the patients with a hospital claim. Reads the checks of R/10_checks.R; writes outputs/tables/check_comorb.csv.
+gtab(CK$comorb, dec1 = c("Per cent of all patients", "Per cent of patients with a hospital claim"))
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### The attribution of the verified amount {.unnumbered #sec-app-cost}
+
+The verified amount of hospital claims with a skin code is IDR `r N$cost_all_bn$text` billion. Claims whose leading diagnosis is a skin code carry IDR `r N$cost_lead_bn$text` billion, `r N$cost_lead_share$text` of the amount (@tbl-check-cost). A skin code is the leading diagnosis for `r N$lead_share$text` of the claims; the other claims carry a skin code only among the other diagnosis fields or among the secondary diagnoses.
+
+```{r}
+#| label: tbl-check-cost
+#| tbl-cap: "Verified amount of the hospital claims by the field that carries the skin code. Unit: hospital claims in the sample; IDR billion (weighted); per cent"
+# Table: verified amount in all claims that carry a skin code and in the claims whose leading diagnosis is a skin code. Reads the checks of R/10_checks.R; writes outputs/tables/check_cost_lead.csv.
+gtab(CK$cost_by_lead, dec1 = c("Verified amount (IDR billion, weighted)", "Share of the amount (%)"))
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Patients without a named province {.unnumbered #sec-app-districts}
+
+The province is missing or unnamed for `r N$prov_unknown_raw$text` patients in the sample, `r N$prov_unknown$text` of weighted patients. Province code 99 appears for `r N$members99$text` weighted members and `r N$prov99_raw$text` patients in the sample. The general membership data contain no members with province codes 92, 93, 95, 96, 97 or 98, while the codes for the provinces of Papua are 91 and 94. However, the list of province names assigns code 98 to *Papua Pegunungan*, and `r N$prov98_raw$text` patients in the sample carry code 98. The provincial rates exclude code 98.
+
+### The weights against the totals of the national scheme {.unnumbered #sec-app-weights}
+
+The weighted sample totals `r N$w_members$text` million members, `r N$w_ratio$text` of the `r N$djsn24$text` million members the national social security council reported for 2024. Provincial and segment rates use weighted members of the sample as the denominator. Annual rates use the council totals.
+
+## A.3 Where the exhibits of the earlier edition went {.unnumbered #sec-app-exhibits}
+
+Every exhibit of edition 3 is kept (@tbl-exhibit-map). The tables of the exhibits are written to the companion workbook with the sheet names of edition 3, and one csv file for each sheet is written to the folder of outputs.
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of edition 3 and their place in this edition"
+# Table of the exhibit map: every exhibit of edition 3 and its new place. Reads data/exhibit_map.csv; writes nothing.
+em <- read.csv(file.path("data", "exhibit_map.csv"), check.names = FALSE, stringsAsFactors = FALSE)
+tab(em)
+```
+
+*Note.* *Source:* this study.
+
+## A.4 Inputs of the paper and the checks of the inputs {.unnumbered #sec-app-qa}
+
+The six checks of @tbl-qa hold, and the render stops when one of the checks fails.
+
+```{r}
+#| label: tbl-qa
+#| tbl-cap: "Arithmetic checks of the tables of the analysis"
+# Table: the arithmetic checks (strata sum, weighted at least raw, Table 1 columns sum to about 100, plausibility of the key rates). Reads the table qa of R/08_equity.R; writes nothing.
+tab(as.data.frame(qa))
+```
+
+*Note.* The expected value of a check that holds is 1, except for the check of the number of patients and the check of the shares of Table 1. *Source:* this study.
+
+## A.5 Detailed tables behind the charts {.unnumbered #sec-app-tables}
+
+```{r}
+#| label: tbl-app-age
+#| tbl-cap: "Age distribution of the patients. Unit: patients in the sample; weighted patients; per cent of weighted patients"
+# Table A.2: age distribution of the patients (weighted and in the sample). Reads A$age_dist; adds sheet A4_age_dist.
+ad <- A$age_dist |> select(age_kat, raw_pts, wt_pts, pct)
+gtab(ad, "A4_age_dist", labels = c(age_kat = "Age group (years)", raw_pts = "Patients (sample)", wt_pts = "Patients (weighted)", pct = "Share (%)"), dec1 = "pct")
+```
+
+*Note.* The table excludes patients outside ages 0 to 110 years. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-app-island
+#| tbl-cap: "Patients by island of residence. Unit: weighted patients and patients in the sample; per cent"
+# Table A.3: distribution of the patients by island. Reads A$geo_island; the sheet A5_geo_island is added by the chunk fig-island.
+gtab(mutate(A$geo_island, island = dl(island)), labels = c(island = "Island", wt_pts = "Patients (weighted)", raw_pts = "Patients (sample)", pct = "Share (%)"), dec1 = "pct")
+```
+
+*Note.* The table excludes patients without a named province. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-app-periodmix
+#| tbl-cap: "Diagnostic group of the patients by three-year period. Unit: weighted patients; per cent"
+# Table A.6b: diagnostic group of the patients in each three-year period. Reads A$period_groups; the sheet A6_period_groups is added by the chunk fig-period-mix.
+gtab(mutate(A$period_groups, grp = dl(grp)), labels = c(period = "Period", grp = "Diagnostic group", wt = "Patients (weighted)", pct = "Share (%)"), dec1 = "pct")
+```
+
+*Note.* A patient takes the lowest-ranked group of the period. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: tbl-app-periodcare
+#| tbl-cap: "Contacts, preventable admissions, cellulitis and verified amount by three-year period. Unit: weighted contacts and admissions; admissions and deaths in the sample; per cent; IDR billion (weighted)"
+# Table A.6c: contacts by level, share of preventable skin-infection admissions, cellulitis deaths and verified amount by three-year period. Reads A$period_care; adds sheet A6_period_care.
+addXL("A6_period_care", A$period_care)
+f1 <- function(x) formatC(x, format = "f", digits = 1, big.mark = ",")
+pcd <- transmute(A$period_care, Period = period, `Primary-care contacts (weighted)` = fktp_contacts_wt, `Hospital outpatient visits (weighted)` = fkrtl_outpatient_wt,
+                 `Admissions (weighted)` = fkrtl_inpatient_wt, `Preventable admissions, share of admissions (%)` = f1(acsc_pct_of_inpatient),
+                 `Cellulitis admissions (sample)` = cellulitis_admissions, `Cellulitis deaths (sample)` = cellulitis_deaths,
+                 `Cellulitis case fatality (%)` = f1(cellulitis_cfr_pct), `Verified amount (IDR billion)` = f1(cost_bil_idr), `Amount per year (IDR billion)` = f1(cost_bil_idr_per_year))
+gtab(pcd)
+```
+
+*Note.* The last period is the single year 2024. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.

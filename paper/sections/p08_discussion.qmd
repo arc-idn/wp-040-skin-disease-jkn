@@ -1,0 +1,68 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-disc-main}
+
+**JKN served `r N$y24$text` weighted patients with skin and subcutaneous disease in 2024, at `r N$rate24$text` per 100,000 members, and most patients had dermatitis or eczema and were seen only in primary care.** The dermatitis and eczema diagnostic group accounted for `r N$g_derm$text` of patients, and `r N$cov_fktp$text` of weighted patients were seen only in primary care. Children aged 0 to 14 years made up `r N$t1_age014$text` of patients compared with `r N$gp_age014$text` of members. The rate fell in 2020 and 2021, then rose above the 2019 level, but the claims cannot distinguish more disease, more access or more recording as explanations for the rise.
+
+**Hospital care for skin infections and other skin disease cost the most, and the costliest 10% of patients carried `r N$par10$text` of the verified amount.** Admissions accounted for `r N$inp_share_claims$text` of hospital claims with a skin code and `r N$inp_cost_share$text` of the verified amount. One in three admissions with a skin code, `r N$acsc_pct$text`, was for a skin infection that primary care could manage. Case fatality among admissions with cellulitis was `r N$cfr_all$text` overall and `r N$cfr_75$text` at 75 years or older.
+
+**Access to skin care was unequal across membership segments and provinces, with greater inequality for psoriasis than for skin disease as a whole.** The cumulative served rate in segments that are not subsidised was `r N$icl_agg$text` times the rate in subsidised segments, and the concentration index of Kakwani was `r N$ci$text`. The cumulative rate in the highest-rate province was `r N$prov_ratio$text` times the rate in the lowest-rate province. The served rate for patients with psoriasis in segments that are not subsidised was `r N$psor_ratio_lo$text` to `r N$psor_ratio_hi$text` times the rate in subsidised segments.
+
+## Results by hypothesis {#sec-disc-hypotheses}
+
+@tbl-hypotheses compares the results in @sec-results with the seven hypotheses in @sec-framework. Six hypotheses are supported and one is partly supported. The comparison is descriptive because the paper estimates neither causal effects nor test statistics.
+
+```{r}
+#| label: tbl-hypotheses
+#| tbl-cap: "Hypotheses, the pattern expected in claims, what the claims show and the reading"
+# Table of the seven hypotheses with the observed figures of the Results. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Hypothesis = paste0("H", 1:7),
+  `Expected in claims` = c(
+    "Dermatitis and eczema are the diagnoses of most patients, and children are over-represented",
+    "Most patients are seen only in primary care, and the patients with hospital claims have a different mix of diagnoses",
+    "Skin infections are the diagnosis behind a large share of the admissions, and the case fatality of the admissions with cellulitis rises with age",
+    "A large share of the patients with dermatitis or eczema are seen in two or more years, and most patients with psoriasis are seen in hospital care",
+    "Most patients have no other recorded disease, and hypertension and diabetes are recorded most often",
+    "Spending is concentrated in admissions, in skin infections and in a small share of the patients",
+    "The served rate is higher in the segments that are not subsidised, and steeper for psoriasis"),
+  `What the claims show` = c(
+    paste0("Dermatitis and eczema were ", N$g_derm$text, " of the patients. Children aged 0 to 14 years were ", N$t1_age014$text, " of the patients and ", N$gp_age014$text, " of the members."),
+    paste0(N$cov_fktp$text, " of the weighted patients were seen only in primary care. Skin infections were ", N$t1_inf_fkrtl$text, " of the patients with a hospital claim and ", N$t1_inf_fktp$text, " of the patients with a primary-care claim."),
+    paste0("The admissions for skin infections that primary care could manage were ", N$acsc_pct$text, " of the admissions with a skin code. The case fatality of cellulitis admissions was ", N$cfr_u45$text, " below 45 years, ", N$cfr_4559$text, " at 45 to 59 years, ", N$cfr_6074$text, " at 60 to 74 years and ", N$cfr_75$text, " at 75 years or older."),
+    paste0(N$chr_pct$text, " of the patients with dermatitis or eczema were seen in two or more years, and ", N$psor_fkrtl$text, " of the patients with psoriasis had a hospital claim."),
+    paste0("Of the classified patients with a hospital claim, ", N$cc0$text, " had none of five diseases. Hypertension was recorded for ", N$cm_ht$text, " of all patients and diabetes for ", N$cm_dm$text, "."),
+    paste0("Admissions carried ", N$inp_cost_share$text, " of the amount, skin infections carried ", N$cg_inf_share$text, " as the largest diagnostic group, and the costliest 10% of the patients carried ", N$par10$text, "."),
+    paste0("The cumulative rate was ", N$icl_nonpbi$text, " per 1,000 members in the segments that are not subsidised and ", N$icl_pbi$text, " in the subsidised segments. The rate of psoriasis was ", N$psor_ratio_lo$text, " to ", N$psor_ratio_hi$text, " times as high.")),
+  Reading = c("Supported", "Supported", "Partly supported: the case fatality was highest at 75 years or older and lowest below 45 years, but lower at 60 to 74 years than at 45 to 59 years",
+              "Supported", "Supported, with the denominator problem of Appendix A.2", "Supported", "Supported"),
+  check.names = FALSE))
+```
+
+*Note.* The figures come from @sec-results. *Source:* this study.
+
+**Hypothesis H3 is partly supported because the case fatality of admissions with cellulitis did not rise at every step of age.** Case fatality was `r N$cfr_4559$text` at 45 to 59 years and `r N$cfr_6074$text` at 60 to 74 years. The groups had only `r N$cell_deaths_4559$text` and `r N$cell_deaths_6074$text` deaths in the sample, so the difference may reflect sampling variation. **Hypothesis H5 is supported, but the shares of the other diseases are lower bounds.** The share of patients with a recorded disease is low because all patients form the denominator. Other diseases can be recorded only on hospital claims, and `r N$hosp_share$text` of patients have a hospital claim (Appendix A.2).
+
+## Comparison with other studies {#sec-disc-compare}
+
+**The pattern of the claims agrees with the description of the diseases in the literature, and the claims count only a small part of the people with skin disease.** Three skin conditions were among the ten most prevalent diseases worldwide in 2010 [@hay2014], while JKN claims recorded care for about one member in `r N$serve_one_in$text` in 2024. Skin conditions rank fourth among the causes of nonfatal disease burden worldwide [@hay2014]. Eczema is the leading cause of skin disease burden [@langan2020], and eczema's leading position agrees with the dominance of dermatitis and eczema among patients, although the claims describe patients served and do not measure burden. Over ten years, weighted patients with psoriasis accounted for `r N$psor_wt_share$text` of weighted members, below the adult prevalence of 0.91% to 8.5% reported by a systematic review of studies from other countries [@parisi2013]. The data cannot distinguish undercounting of psoriasis in the claims from lower psoriasis prevalence in Indonesia. Cellulitis has predisposing factors, including a previous episode and leg ulcers [@bjornsdottir2005]. The claims lack records of the factors and the cause of death, so the claims cannot explain the higher case fatality at older ages. Recorded diabetes among patients with a skin infection agrees in direction with the higher risk of bacterial skin infection among adults with diabetes in a Dutch cohort [@muller2005]. The claims cannot test the risk because the data lack a comparison group.
+
+## Limitations {#sec-disc-limits}
+
+**Served is not prevalence.** The figures describe skin care recorded in JKN without measuring the need for care. Many skin conditions are treated at home or with drugs bought without a prescription, so patients served represent only some people with skin disease. The claims cannot measure the treatment gap.
+
+**The provincial rate describes access and recording.** A high rate marks better access or recording of dermatology care, while a low rate marks limited access or recording, so the map does not show burden. The provincial rate is cumulative, uses the weighted members of the sample as the denominator and is lower than a rate based on the council total.
+
+**Leprosy is undercounted.** Leprosy is treated through national programmes, so the claims hold only part of the care, and the sample holds `r N$lep_group_raw$text` patients in the leprosy group, so the figures of the group carry wide sampling uncertainty.
+
+**Psoriasis care is a proxy, and severity is not measured.** The claims contain no drug names, so hospital care serves as a proxy for treatment intensity without counting patients on systemic drugs or biologics. The claims record diagnoses without lesion extent or severity, so chronicity describes a pattern of care without measuring severity.
+
+**The amounts are an upper bound.** The skin-claim definition counts the full amount of claims with a skin code only among the secondary diagnoses as skin spending. With a skin code required as the leading diagnosis, the verified amount is `r N$cost_lead_share$text` of the total verified amount (Appendix A.2).
+
+**The other diseases and the preventable admissions depend on the definition.** Only hospital claims record the other diseases, and the analysis reads two fields. The share of admissions that primary care could manage depends on the fields used to define the admission (Appendix A.2).
+
+**The sample is a one per cent sample of households.** The sample provides a valid frame for trends and rates, but estimates for small provinces and small groups need caution. The report uses the national social security council totals as the annual-rate denominator without recalculating the totals.
+
+## Implications for JKN and programme monitoring {#sec-disc-impl}
+
+**JKN monitoring of skin disease could follow the share of preventable skin-infection admissions and cellulitis case fatality by age group.** Among admissions with a skin code, the share for a skin infection that primary care could manage was `r N$acsc15$text` in 2015 and `r N$acsc24$text` in 2024. Primary-care programmes for skin infections and cellulitis risk factors could use the share as an indicator. The claims could record lesion extent, severity and dispensed drugs to support monitoring of care for chronic dermatitis and psoriasis. A review of subsidised segments' access to specialist psoriasis care could start with the gradient in @fig-ses-psor and would need evidence on drugs and specialist visits.

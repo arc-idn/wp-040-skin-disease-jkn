@@ -1,0 +1,45 @@
+# Introduction {#sec-intro}
+
+## Skin and subcutaneous disease {#sec-intro-disease}
+
+Skin conditions cause substantial and often overlooked health loss in every region of the world. The Global Burden of Disease Study 2010 ranked skin conditions fourth among causes of nonfatal disease burden worldwide. Across countries, skin conditions ranked from second to eleventh for years lived with disability [@hay2014]. The Global Burden of Disease Study 2013 later confirmed substantial disability from skin conditions worldwide [@karimkhani2017]. Atopic dermatitis, the most common form of eczema, is the leading cause of the burden from skin disease. Atopic dermatitis affects people of all ages and carries a risk of food allergy, asthma, allergic rhinitis and mental health disorders [@langan2020].
+
+The paper gives particular attention to four groups of skin disease because of each group's frequency, severity or cost. Skin infections range from impetigo, a common infection in children and a frequent complication of scabies [@romani2015], to cellulitis, an infection of the deep dermis and subcutaneous tissue that causes more than `r N$raff_adm$text` admissions a year in the United States alone [@raff2016]. Risk factors for lower-limb cellulitis include a previous episode of cellulitis, with an adjusted odds ratio of `r N$bjorn_prev$text`, and erosions or ulcers of the leg, with an adjusted odds ratio of `r N$bjorn_ulcer$text` [@bjornsdottir2005]. In a Dutch primary-care cohort, adults with type 2 diabetes had an adjusted odds ratio of `r N$muller_dm2$text` for a medically attended bacterial infection of the skin or mucous membranes, compared with adults with hypertension but no diabetes [@muller2005]. Psoriasis affects about `r N$armstrong_psor$text` people worldwide and is associated with arthritis, cardiometabolic disease and depression [@armstrong2020]. Leprosy is a chronic infection of the skin and peripheral nerves, and national programmes report new cases to the World Health Organization [@britton2004; @wholeprosy2023].
+
+In Indonesia, claims from the national insurance scheme are a main source for counting patients the health system treats for skin conditions. The claims do not show the size of the gap between skin conditions in the community and conditions treated. Many skin conditions are mild, and many are treated at home or with drugs bought without a prescription.
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+The national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), is Indonesia's route to universal health coverage and pays for primary care and hospital services [@agustina2019]. BPJS Kesehatan, the JKN administrator, releases claims from a sample of members for research [@fatimah2025]. Hospital claims record each admission and outpatient visit, including diagnoses, length of stay, the INA-CBG package (the payment group) and the amount paid, and primary-care claims record each contact. The membership file records each member's segment, residence and registered facility.
+
+JKN does not pay for every skin service. JKN's regulation excludes health services for aesthetic purposes and cosmetics from the benefit [@perpres82]. Claims therefore describe skin disease JKN pays for, but exclude cosmetic dermatology. Claims record the diagnosis code for each contact. Claims do not record lesion extent or severity, drugs dispensed to patients or care paid for by patients. Claims exclude people who are not enrolled or do not seek care. A claims study therefore describes patients with skin disease served by JKN, not skin disease in the population.
+
+Little is known from JKN claims about how many patients with skin and subcutaneous disease the scheme serves, who the patients are, where the patients receive care, how often skin infections lead to admission, how the patients with chronic dermatitis and psoriasis are managed, what the care costs and whether access is equal across membership segments and provinces. The household surveys and the studies of @sec-intro-disease describe skin disease in the community. The household surveys and studies do not count the patients analysed here.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The first concerns the number of patients served and how the number changed from 2015 to 2024. The second concerns patient characteristics and where patients live. The third addresses diagnostic groups, including leprosy, and the course of chronic conditions. The fourth asks where patients receive care, and the fifth concerns referral and the distance between home and facility. The sixth examines severity, preventable admissions, outcomes and other diseases, and the seventh examines spending. The eighth examines whether access is equal across membership segments and provinces. @sec-framework explains what each question should show in claims and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the evidence used for each"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients with skin and subcutaneous disease does JKN serve each year, and has the number changed from 2015 to 2024?",
+    "Who are the patients by age, sex, membership segment, ward class and island, and where do the patients live?",
+    "Which diagnostic groups do the patients belong to, how many patients have leprosy, and how do the patients with chronic dermatitis and psoriasis use care?",
+    "Where is the care delivered: in primary care, in hospital outpatient clinics, in the emergency department or in admissions, for how long and in which hospitals?",
+    "How are patients referred to hospital, and how far from home is the registered facility?",
+    "How severe is the disease: how many admissions are for skin infections that primary care could manage, how many patients die with cellulitis, and which other diseases do the patients have?",
+    "What do the claims cost JKN, on which services and packages, and how concentrated is the spending?",
+    "Is access to care equal across membership segments and provinces?"),
+  `Evidence in Chapter 5` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* Skin and subcutaneous disease means the codes L00 to L08 (infections of the skin and subcutaneous tissue), L20 to L30 (dermatitis and eczema), L40 (psoriasis), L50 (urticaria) and L60 to L99 (other disorders of the skin and subcutaneous tissue) of the tenth revision of the International Classification of Diseases (ICD-10) [@whoicd10]. Leprosy (A30) belongs to the infectious diseases in ICD-10 and is analysed here as a sixth diagnostic group. *Source:* this study.
+
+The estimates describe patients and contacts in the regular sample, weighted to the national projection of JKN members unless the text specifies a sample count. The paper does not estimate the incidence or prevalence of skin disease in Indonesia.

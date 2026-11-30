@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1. In 2024, the Jaminan Kesehatan Nasional (JKN) scheme served `r N$y24$text` weighted patients, at `r N$rate24$text` per 100,000 members; in 2015, the scheme served `r N$y15$text` patients, at `r N$rate15$text`.** The rate fell in 2020 and 2021, then exceeded the 2019 level in 2023. The mean annual rate was `r N$p1_rate$text` in 2015 to 2017 and `r N$p3_rate$text` in 2021 to 2023 (@sec-rq1).
+
+**RQ2. Children and formal-sector employees are over-represented among patients, and Java accounts for most patients.** Children aged 0 to 14 years made up `r N$t1_age014$text` of patients and formal-sector employees made up `r N$t1_ppu$text`. Java accounted for `r N$isl_java$text` of patients compared with `r N$isl_mp$text` in Maluku and Papua (@sec-rq2).
+
+**RQ3. Dermatitis and eczema were the diagnostic group for `r N$g_derm$text` of the patients, skin infections for `r N$g_inf$text`, and leprosy for `r N$g_lep$text`.** The sample includes `r N$lep_any_raw$text` patients with a leprosy code on any claim. Among patients with dermatitis or eczema, `r N$chr_pct$text` were seen in two or more years, and `r N$psor_fkrtl$text` of patients with psoriasis had a hospital claim (@sec-rq3).
+
+**RQ4. Four in five patients were seen only in primary care, and hospital outpatient visits made up `r N$out_share$text` of the hospital claims.** Admissions lasted `r N$los_mean_all$text` days on average, and private hospitals accounted for `r N$own_private$text` of weighted hospital claims (@sec-rq4).
+
+**RQ5. From 2019, about three in five hospital claims carried a referral number from primary care, and the registered facility was in the district of residence for `r N$mf_kab$text` of membership records.** Private clinics and community health centres accounted for most referrals (@sec-rq5).
+
+**RQ6. One in three admissions with a skin code was for a skin infection that primary care could manage, and the case fatality of admissions with cellulitis was `r N$cfr_all$text`.** Hypertension and diabetes were the other diseases recorded most often, and `r N$cc0$text` of the classified patients with a hospital claim had none of five diseases (@sec-rq6).
+
+**RQ7. Over ten years, the verified amount of hospital claims with a skin code was IDR `r N$cost_total_tn$text` trillion, an upper bound; the costliest 10% of patients carried `r N$par10$text` of the amount.** Admissions accounted for `r N$inp_cost_share$text` of the amount, and skin infections had the largest diagnostic-group share, `r N$cg_inf_share$text` (@sec-rq7).
+
+**RQ8. Access was unequal: the cumulative served rate in segments that are not subsidised was `r N$icl_agg$text` times the rate in subsidised segments, while the rate in the highest-rate province was `r N$prov_ratio$text` times the rate in the lowest-rate province.** The concentration index of Kakwani was `r N$ci$text`, and the gradient was steeper for psoriasis (@sec-rq8).

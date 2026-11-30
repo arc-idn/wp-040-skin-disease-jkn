@@ -1,0 +1,198 @@
+# Results {#sec-results}
+
+## RQ1: How many patients does JKN serve, and has the number changed? {#sec-rq1}
+
+### The patients counted {#sec-rq1-cohort}
+
+**The cohort holds `r N$n_pat$text` patients in the sample, and `r N$hosp_share$text` of the patients have a skin or leprosy code in a hospital claim.** Of the `r N$n_members$text` sample members, `r N$n_anyfkrtl$text` had at least one hospital claim of any kind. Among members with a hospital claim, `r N$n_hosp_pts$text` had a skin or leprosy code in a hospital claim. A further `r N$n_fktp_only$text` patients had a code only in primary care, and `r N$n_both_pts$text` patients had a code at both levels. Over ten years, the cohort comprised `r N$n_pat$text` patients, with a weighted count of `r N$wt_pat$text` (@tbl-cohort).
+
+```{r}
+#| label: tbl-cohort
+#| tbl-cap: "Selection of the cohort, from the members of the sample to the patients. Unit: patients in the sample"
+# Table F0.1: cohort flow from the members of the sample to the analytic cohort. Reads A$cohort_flow; adds sheet F0_cohort_flow to outputs/skin_disease_tables_EN.xlsx.
+cf <- A$cohort_flow
+flow <- data.frame(
+  step = c("Regular-sample members (denominator)", "Have >=1 FKRTL claim (any)", "FKRTL skin patients (L00-99 or A30)",
+           "  of whom ever cellulitis (L03)", "  of whom psoriasis (L40)", "  of whom dermatitis & eczema (L20-30)",
+           "FKTP skin patients (FKP15)", "Analytic cohort (skin, FKTP+FKRTL)", "  of whom leprosy (A30, any contact)"),
+  n = c(cf$member_cohort, cf$any_fkrtl_claim, cf$skin_dx_pts, cf$cellulitis_pts, cf$psoriasis_pts, cf$derm_pts, cf$fktp_skin_pts, cf$analytic_cohort, cf$leprosy_pts))
+disp <- data.frame(`Cohort step` = c("Members of the regular sample", "Members with a hospital claim of any kind", "Patients with a skin or leprosy code in a hospital claim",
+                                     "Patients with a skin or leprosy code in a primary-care claim", "Patients in the cohort (the union of the two groups)",
+                                     "Patients with a dermatitis or eczema code on any claim", "Patients with a cellulitis code (L03) on any claim",
+                                     "Patients with a psoriasis code (L40) on any claim", "Patients with a leprosy code (A30) on any claim"),
+                   `Count (sample)` = c(cf$member_cohort, cf$any_fkrtl_claim, cf$skin_dx_pts, cf$fktp_skin_pts, cf$analytic_cohort, cf$derm_pts, cf$cellulitis_pts, cf$psoriasis_pts, cf$leprosy_pts),
+                   check.names = FALSE)
+gtab(disp, "F0_cohort_flow", raw = flow)
+```
+
+*Note.* The cohort is the union of two overlapping groups, patients with a code in primary care and patients with a code in hospital, so the steps do not form a funnel. The last four rows count patients with the code on a claim at either level. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Patients served each year {#sec-rq1-trend}
+
+**The weighted number of patients served rose from `r N$y15$text` in 2015 to `r N$y24$text` in 2024, and the rate per 100,000 members rose from `r N$rate15$text` to `r N$rate24$text`, with a fall in 2020 and 2021.** Over the ten years, national scheme membership rose from `r N$djsn15$text` million to `r N$djsn24$text` million, an increase of `r N$mem_rise$text`, while the number of weighted patients rose by `r N$pat_rise$text`, so the rate rose as well (@tbl-year, @fig-rate). The number of patients fell from `r N$y19$text` in 2019 to `r N$y20$text` in 2020 and `r N$y21$text` in 2021, then reached `r N$y22$text` in 2022 and peaked in 2024 (@fig-weighted). The rate fell from `r N$rate19$text` in 2019 to `r N$rate21$text` in 2021 and exceeded the 2019 level in 2023. Sample counts rose from `r N$raw15$text` patients in 2015 to `r N$raw24$text` patients in 2024. The fall coincides with the pandemic years, but the claims do not show the cause. Patients with a first contact in the year accounted for `r N$new16$text` of the `r N$y16$text` patients served in 2016 and `r N$new24$text` of the `r N$y24$text` patients served in 2024. Patients served each year therefore include patients known from earlier years and patients new to the sample.
+
+```{r}
+#| label: tbl-year
+#| tbl-cap: "Patients served by JKN and the rate per 100,000 members, by year. Unit: patients in the sample; weighted patients; patients per 100,000 members of the national scheme"
+# Table A.1: patients served per year, in the sample and weighted, and the rate per 100,000 JKN members. Reads A$prev_year_total and the totals of the council (R/06_house.R); adds sheet A1_served_prev_per100k.
+pv <- A$prev_year_total |> mutate(rate = per100k(wt_pts, yr))
+disp <- pv |> transmute(Year = as.character(yr), `Patients (sample)` = raw_pts, `Patients (weighted)` = wt_pts, `Members of the national scheme (millions)` = denom$jkn[match(yr, denom$yr)] / 1e6,
+                        `Served rate per 100,000 members` = rate)
+gtab(disp, "A1_served_prev_per100k", dec2 = "Members of the national scheme (millions)", raw = pv)
+```
+
+*Note.* The rate divides the annual weighted patient count by the number of national scheme members in the same year, using totals from the national social security council. The rate measures care recorded in JKN and is not the prevalence of skin disease. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-rate
+#| fig-cap: "**The rate of patients served per 100,000 members rose from 2015 to 2024, with a dip in 2020 and 2021.** Weighted patients with a skin or leprosy code served in each year, per 100,000 members of the national scheme. Unit: patients per 100,000 members. The shaded band marks 2020 and 2021. The rate measures care recorded in JKN and is not the prevalence of skin disease. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; members from the totals of the national social security council."
+#| fig-width: 8
+#| fig-height: 4.6
+# Figure A.1: served rate per 100,000 members by year. Reads the table pv of the chunk tbl-year.
+ggplot(pv, aes(yr, rate)) +
+  annotate("rect", xmin = 2019.6, xmax = 2021.4, ymin = 0, ymax = Inf, fill = GREY, alpha = .12) +
+  geom_line(color = NAVY, linewidth = 1.1) + geom_point(color = NAVY, size = 2.4) +
+  ggrepel::geom_text_repel(aes(label = fmt(rate)), nudge_y = 130, direction = "y", size = 3, color = NAVY, fontface = "bold", segment.color = NA, seed = 1) +
+  yrx() + scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .12))) +
+  labs(x = NULL, y = "Patients per 100,000 JKN members") + th()
+```
+
+```{r}
+#| label: fig-weighted
+#| fig-cap: "**The weighted number of patients served in a year rose to 7.0 million in 2024, after a fall in 2020 and 2021.** Weighted patients with a skin or leprosy code seen in each year. Unit: weighted patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.4
+# Figure A.1b: weighted patients per year (bars). Reads A$prev_year_total.
+pv2 <- A$prev_year_total
+ggplot(pv2, aes(yr, wt_pts)) + geom_col(fill = BLUE, width = .66) +
+  geom_text(aes(label = fmt(wt_pts)), vjust = -0.5, size = 2.7, color = NAVY) +
+  yrx() + scale_y_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .12))) +
+  labs(x = NULL, y = "Patients (weighted)") + th()
+```
+
+**The stable cohort shows the same fall in 2020 and 2021 as the whole series, but the stable cohort cannot test accrual in the other years.** The stable cohort comprises the `r N$stable_n$text` patients in the sample first seen in 2015 or 2016 and seen again from 2023. The stable cohort had `r N$stab19$text` weighted patients in 2019, `r N$stab21$text` in 2021 and `r N$stab22$text` in 2022 (@fig-stable). Selection requires contact at both ends of the period, so the stable cohort figures are high in 2015, 2016, 2023 and 2024 by construction. The series therefore cannot distinguish accrual of patients in the sample from a real change in the first and last years.
+
+```{r}
+#| label: fig-stable
+#| fig-cap: "**The stable cohort shows the same fall in 2020 and 2021 as the whole series.** Served rate per 100,000 members of the stable cohort, the patients first seen by 2016 and seen again from 2023. Unit: patients of the stable cohort per 100,000 members of the national scheme. The stable cohort is chosen on contact at both ends of the period, so the first and the last years are high by construction. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.2
+# Figure A.2: served rate of the stable cohort (patients first seen by 2016 and seen again from 2023). Reads A$stable_prev, A$stable_n; adds sheet A2_stable_cohort.
+stab <- A$stable_prev |> mutate(rate = per100k(wt_pts, yr))
+addXL("A2_stable_cohort", stab)
+ggplot(stab, aes(yr, rate)) + geom_line(color = PURPLE, linewidth = 1.1) + geom_point(color = PURPLE, size = 2.4) +
+  yrx() + scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .12))) +
+  labs(x = NULL, y = "Patients per 100,000 members") + th()
+```
+
+### Patients served in three-year periods {#sec-rq1-periods}
+
+**The mean annual served rate moved from `r N$p1_rate$text` per 100,000 members in 2015 to 2017 to `r N$p2_rate$text` in 2018 to 2020 and `r N$p3_rate$text` in 2021 to 2023, and the rate was `r N$p4_rate$text` in 2024.** The ten years are grouped as 2015 to 2017, 2018 to 2020, 2021 to 2023 and the single year 2024. Each patient counts once per period, even if served in all three years. The mean annual values are averages of the calendar-year values within each period. The dip in 2020 and 2021 falls in the second and third periods (@tbl-period, @fig-period). Dermatitis and eczema account for `r N$pg_derm_min$text` to `r N$pg_derm_max$text` of the patients in every period, while the share of skin infections rises from `r N$pg_inf_first$text` to `r N$pg_inf_last$text` (@fig-period-mix).
+
+```{r}
+#| label: tbl-period
+#| tbl-cap: "Patients and the mean annual served rate by three-year period. Unit: patients in the sample; weighted patients; patients per 100,000 members"
+# Table A.6: skin patients and the mean annual served rate by three-year period. Reads A$period_patients (built in R/02_tables.R from the periods set in R/01_clean.R); adds sheet A6_period_patients.
+pp <- A$period_patients |> mutate(period = factor(period, levels = period))
+disp <- transmute(pp, Period = as.character(period), Years = years, `Patients (sample)` = raw_pts, `Patients (weighted)` = wt_pts,
+                  `Mean annual patients (weighted)` = mean_annual_wt, `Mean annual rate per 100,000 members` = mean_annual_rate_per100k)
+gtab(disp, "A6_period_patients", raw = A$period_patients)
+```
+
+*Note.* The last period is the single year 2024. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; members from the totals of the national social security council.
+
+```{r}
+#| label: fig-period
+#| fig-cap: "**The mean annual served rate was highest in the single year 2024.** Mean annual rate of patients served per 100,000 members, by three-year period. Unit: patients per 100,000 members, mean of the calendar-year rates in the period. The period 2024 is a single year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.2
+# Figure A.6: mean annual served rate by three-year period. Reads the table pp of the chunk tbl-period.
+ggplot(pp, aes(period, mean_annual_rate_per100k)) + geom_col(fill = NAVY, width = .62) +
+  geom_text(aes(label = fmt(mean_annual_rate_per100k)), vjust = -0.5, size = 3.2, color = NAVY, fontface = "bold") +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, .14))) +
+  labs(x = NULL, y = "Patients per 100,000 members") + th()
+```
+
+```{r}
+#| label: fig-period-mix
+#| fig-cap: "**Dermatitis and eczema were the diagnostic group of most patients in every period, and the share of skin infections rose.** Share of the weighted patients in each diagnostic group, by three-year period. Unit: share of weighted patients; a patient takes the lowest-ranked group of the period. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.6
+# Figure A.6b: diagnostic group of the patients in each three-year period. Reads A$period_groups; adds sheet A6_period_groups.
+pg <- A$period_groups |> mutate(period = factor(period, levels = unique(period)))
+addXL("A6_period_groups", A$period_groups)
+ggplot(pg |> mutate(grp = dl(grp)), aes(period, wt, fill = grp)) + geom_col(position = "fill", width = .66) +
+  scale_fill_manual(values = GRPCOL, name = NULL) + guides(fill = guide_legend(nrow = 3, byrow = TRUE)) +
+  scale_y_continuous(labels = label_percent(), expand = expansion(mult = c(0, .02))) +
+  labs(x = NULL, y = "Share of patients") + th()
+```
+
+Appendix A.5 contains the table of diagnostic groups by period and the table of care, outcomes and cost by period.
+
+## RQ2: Who are the patients, and where do the patients live? {#sec-rq2}
+
+### The patients compared with the members {#sec-rq2-profile}
+
+**Children are over-represented among the patients, and patients aged 60 years or older are under-represented.** Children aged 0 to 14 years made up `r N$t1_age014$text` of the weighted patients and `r N$gp_age014$text` of members, while people aged 60 years or older made up `r N$t1_age60$text` of patients and `r N$gp_age60$text` of members (@tbl-table1). Women made up `r N$t1_female$text` of patients and `r N$gp_female$text` of members. Patients seen in hospital were older than patients seen in primary care, with `r N$fkrtl_age60$text` of patients with a hospital claim aged 60 years or older, compared with `r N$fktp_age60$text` of patients with a primary-care claim. Formal-sector employees (PPU) made up `r N$t1_ppu$text` of patients and `r N$gp_ppu$text` of members, whereas the subsidised segment PBI APBD made up `r N$t1_apbd$text` of patients and `r N$gp_apbd$text` of members. Ward class III accounted for `r N$t1_cl3$text` of patients and `r N$gp_cl3$text` of members.
+
+```{r}
+#| label: tbl-table1
+#| tbl-cap: "Characteristics of the patients and of the members of JKN. Unit: per cent of weighted patients; per cent of weighted members"
+# Table 1: characteristics of the skin patients (primary care, hospital, overall) against the general JKN membership, column per cent. Reads A$table1 and A$table1_n; adds sheet Table1_characteristics.
+t1 <- A$table1; t1n <- A$table1_n
+addXL("Table1_characteristics", t1)
+t1d <- t1 |> mutate(char = dl(char), level = dl(level))
+gt::gt(t1d, groupname_col = "char") |>
+  gt::cols_label(level = "Characteristic", FKTP = "Primary care", FKRTL = "Hospital", Overall = "All patients", GeneralPop = "All members") |>
+  gt::fmt_number(columns = c(FKTP, FKRTL, Overall, GeneralPop), decimals = 1) |>
+  gt::sub_missing(columns = everything(), missing_text = "-") |> gfmt()
+```
+
+*Note.* The weighted counts are `r fmt(t1n$wt[1])` primary-care patients, `r fmt(t1n$wt[2])` hospital patients, `r fmt(t1n$wt[3])` patients overall and `r fmt(t1n$wt[4])` members overall. A patient seen at both levels counts in both columns. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-pyramid
+#| fig-cap: "**Patients are spread across all ages, with more men than women among children and more women than men from the age of 15 years.** Weighted patients by age group and sex. Unit: weighted patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 4.2
+# Figure A.4: age by sex of the patients (stacked bars of weighted patients). Reads pt (one row per patient); adds sheet A4_age_sex.
+asx <- pt |> filter(!is.na(age_kat), sex_lab %in% c("Laki-laki", "Perempuan", "Male", "Female")) |> count(age_kat, sex_lab, wt = w, name = "wt")
+addXL("A4_age_sex", asx)
+asx <- asx |> mutate(wt2 = ifelse(grepl("^L|^Male", sex_lab), -wt, wt))
+ggplot(asx, aes(wt2, age_kat, fill = sex_lab)) + geom_col(width = .7) +
+  scale_fill_manual(values = setNames(c(BLUE, RED), c("Male", "Female")), name = NULL) +
+  scale_x_continuous(labels = function(x) fmt(abs(x))) +
+  labs(x = "Patients (weighted)", y = "Age group (years)") + th()
+```
+
+Appendix A.5 shows the age distribution of the patients.
+
+### Where the patients live {#sec-rq2-geo}
+
+**Java holds `r N$isl_java$text` of the weighted patients with a named province, and Maluku and Papua hold `r N$isl_mp$text`.** The largest patient counts are in three Javanese provinces (West Java, Central Java and East Java), and `r N$prov_unknown$text` of the patients have no named province (@fig-island, @tbl-prov). The distribution of patients reflects where patients were served and does not describe the burden of skin disease. The patient share in Maluku and Papua is far below the member share in Maluku and Papua, `r N$gp_mp$text` (@tbl-table1).
+
+```{r}
+#| label: fig-island
+#| fig-cap: "**Java holds three in five of the patients, and Maluku and Papua hold the fewest.** Weighted patients by island of residence, with the share of all patients. Unit: weighted patients. The chart shows where patients were served and not where skin disease is frequent. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 8
+#| fig-height: 3.8
+# Figure A.5: skin patients by island (served patients, not burden). Reads A$geo_island; adds sheet A5_geo_island.
+gi <- A$geo_island |> mutate(island = fct_reorder(island, wt_pts))
+addXL("A5_geo_island", A$geo_island)
+ggplot(gi |> mutate(island = dl(island)), aes(wt_pts, island, fill = island)) + geom_col(show.legend = FALSE, width = .7) +
+  geom_text(aes(label = paste0(pct, "%")), hjust = -0.1, size = 3, color = NAVY) +
+  scale_fill_manual(values = setNames(COLS7, dl(levels(gi$island)))) +
+  scale_x_continuous(labels = label_number(scale = 1e-6, suffix = "M"), expand = expansion(mult = c(0, .14))) +
+  labs(x = "Patients (weighted)", y = NULL) + th()
+```
+
+```{r}
+#| label: tbl-prov
+#| tbl-cap: "The twelve provinces with the most patients served. Unit: patients in the sample; weighted patients; per cent of weighted patients"
+# Table A.5: the twelve provinces with the most served patients. Reads A$geo_prov; adds sheet A5_geo_prov.
+gp <- A$geo_prov |> filter(prov_name != "Tidak diketahui", prov_name != "Unknown") |> head(12) |> select(prov_name, island, raw_pts, wt_pts, pct)
+gpd <- gp |> mutate(island = dl(island))
+gtab(gpd, "A5_geo_prov", labels = c(prov_name = "Province", island = "Island", raw_pts = "Patients (sample)", wt_pts = "Patients (weighted)", pct = "Share of weighted patients (%)"), dec1 = "pct", raw = gp)
+```
+
+*Note.* The share uses all weighted patients as the denominator, including patients without a named province. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
